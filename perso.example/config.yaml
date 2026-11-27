@@ -24,6 +24,7 @@ sheet:
 # onsite: { minSalary: 60000, maxCommute: 30 }     # conditions pour un poste 100 % sur site
 # remote: { minSalary: 65000 }                     # conditions pour un poste 100 % télétravail
 # experience: { maxRequired: 6 }
+# freshness: { maxAgeDays: 15 }                  # offres de plus de 15 jours ignorées
 # presence: { comfortableDays: 3 }                 # jours au bureau sans pénalité
 
 # Facultatif : barème propre au métier (sans règles, poste et stack ne départagent pas les offres).

@@ -74,3 +74,16 @@ describe('evaluate', () => {
     it('mode inconnu traité comme hybride', () => expect(ev({ workMode: 'inconnu' })).toEqual({ status: 'eligible' }));
   });
 });
+
+describe('ancienneté (freshness.maxAgeDays)', () => {
+  const today = new Date('2026-11-28T12:00:00');
+  const cfg15 = { ...cfg, freshness: { maxAgeDays: 15 } };
+  it('plus de 15 jours : exclue', () =>
+    expect(evaluate(makeOffer({ postedAt: '2026-11-10' }), cfg15, empty, today)).toEqual(excluded('trop_ancienne')));
+  it('15 jours ou moins : acceptée', () =>
+    expect(evaluate(makeOffer({ postedAt: '2026-11-14' }), cfg15, empty, today).status).not.toBe('exclu'));
+  it('date inconnue : acceptée', () =>
+    expect(evaluate(makeOffer({ postedAt: null }), cfg15, empty, today).status).not.toBe('exclu'));
+  it('0 : aucune limite', () =>
+    expect(evaluate(makeOffer({ postedAt: '2020-01-01' }), { ...cfg, freshness: { maxAgeDays: 0 } }, empty, today).status).not.toBe('exclu'));
+});

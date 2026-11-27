@@ -88,6 +88,7 @@ Pour tout redéfinir, copiez `config.example/` dans `config/` et remplissez-le.
 | `onsite.minSalary` / `maxCommute` | 100 % sur site accepté seulement au-dessus de ce salaire et sous ce trajet | aucune condition |
 | `remote.minSalary` | 100 % télétravail accepté seulement au-dessus de ce salaire | aucune condition |
 | `experience.maxRequired` | années d'expérience exigées au-delà desquelles l'offre est exclue | aucune limite (99) |
+| `freshness.maxAgeDays` | offres publiées il y a plus de N jours : exclues, et pas même ouvertes | aucune limite (0) |
 | `presence.comfortableDays` / `premiumPerExtraDay` | jours au bureau sans pénalité ; chaque jour en plus doit valoir ce supplément de salaire | 5 (désactivé) / 5 000 |
 | `scoring.poste.rules` / `stack.rules` | intitulés et technologies qui font monter une offre | aucune |
 | `run.target` / `testTarget` | candidatures par lancement réel / test | 20 / 3 |

@@ -42,6 +42,9 @@ remote:                 # 100 % télétravail accepté seulement si… (0 : aucu
 experience:
   maxRequired: 99       # une annonce qui exige plus d'années d'expérience est exclue (99 : aucune limite)
 
+freshness:
+  maxAgeDays: 0         # offres publiées il y a plus de N jours exclues et pas même lues (0 : aucune limite)
+
 presence:               # préférence (score), pas une exclusion
   comfortableDays: 5          # jusqu'à N jours au bureau par semaine : aucune pénalité (5 : désactivé)
   premiumPerExtraDay: 5000    # chaque jour en plus doit être payé autant au-dessus de salary.target…

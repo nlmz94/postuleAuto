@@ -26,6 +26,7 @@ try {
     target,
     offersWanted: Math.ceil(target * cfg.run.offersPerTarget),
     contract: cfg.contract.label,
+    maxAgeDays: cfg.freshness.maxAgeDays || null,
     region: cfg.search.region,
     home: cfg.search.home,
     fullRemotePass: cfg.search.fullRemotePass,

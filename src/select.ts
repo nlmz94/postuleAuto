@@ -22,7 +22,7 @@ export function rank(offers: Offer[], cfg: Config, seen: SeenIndex, today: Date)
     if (keys.some((k) => batch.has(k))) continue; // même offre vue deux fois dans ce lancement
     keys.forEach((k) => batch.add(k));
 
-    const v = evaluate(o, cfg, seen);
+    const v = evaluate(o, cfg, seen, today);
     if (v.status === 'exclu') {
       excluded.push({ offer: o, reason: v.reason });
       continue;

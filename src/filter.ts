@@ -8,6 +8,7 @@ import type { Offer } from './types.js';
 export type ExclusionReason =
   | 'contrat'
   | 'deja_dans_sheet'
+  | 'trop_ancienne'
   | 'experience'
   | 'salaire_inconnu'
   | 'salaire_min'
@@ -37,10 +38,21 @@ const eligible: Verdict = { status: 'eligible' };
 const toVerify: Verdict = { status: 'a_verifier', reason: 'trajet_limite' };
 const exclu = (reason: ExclusionReason): Verdict => ({ status: 'exclu', reason });
 
+/** Âge de l'offre en jours, ou null si la date de parution est inconnue. */
+export function offerAgeDays(postedAt: string | null, today: Date): number | null {
+  if (!postedAt) return null;
+  const t = new Date(postedAt).getTime();
+  return Number.isNaN(t) ? null : (today.getTime() - t) / 86_400_000;
+}
+
 /** Règles dures de la spec, dans l'ordre : la première qui échoue l'emporte. */
-export function evaluate(o: Offer, cfg: Config, seen: SeenIndex): Verdict {
+export function evaluate(o: Offer, cfg: Config, seen: SeenIndex, today = new Date()): Verdict {
   if (!contractAccepted(o.contract, cfg.contract)) return exclu('contrat');
   if (isSeen(o, seen)) return exclu('deja_dans_sheet');
+
+  // Date inconnue : acceptée (rien ne permet de la juger trop ancienne).
+  const age = offerAgeDays(o.postedAt, today);
+  if (cfg.freshness.maxAgeDays > 0 && age !== null && age > cfg.freshness.maxAgeDays) return exclu('trop_ancienne');
 
   const years = requiredExperience(o);
   if (years !== null && years > cfg.experience.maxRequired) return exclu('experience');

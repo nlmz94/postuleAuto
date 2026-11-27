@@ -48,6 +48,7 @@ Un site `secondary: true` est une source d'appoint : s'il n'a pas d'espace conne
 Pour chaque site connecté, dans l'ordre du plan :
 - Lance chaque recherche de `searches` (mots-clés fr puis en) : ouvre `url`, ou, si elle vaut `null`, tape `keywords` dans le champ de recherche du site. Filtres du site quand ils existent : contrat `contract`, zone `region`, offres récentes d'abord.
 - Si `fullRemotePass` : une passe supplémentaire « télétravail complet », pays entier.
+- **Ancienneté** : si le plan donne `maxAgeDays`, n'ouvre pas une fiche dont la carte ou la liste indique une publication plus ancienne (« il y a 3 semaines », « il y a 1 mois »…) ; trie par date et arrête de parcourir une liste dès que les offres dépassent cette limite. Date inconnue sur la carte : ouvre la fiche, et `select.ts` tranchera sur `postedAt`.
 - Applique les `notes` du site (pièges connus, où trouver contrat, salaire, adresse).
 - Parcours assez de résultats pour obtenir au moins `offersWanted` offres au total, tous sites confondus. En mode test aussi : la recherche est complète, seules les candidatures s'arrêtent.
 
