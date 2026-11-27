@@ -1,0 +1,2 @@
+Déposez ici vos CV au format PDF (noms et nombre libres).
+Chaque PDF devient une « variante » de CV : le programme choisit la plus proche de chaque offre.
