@@ -1,4 +1,5 @@
 import type { Config } from './config.js';
+import { onsiteDays } from './onsite.js';
 import { salaryForScore } from './salary.js';
 import type { Offer } from './types.js';
 
@@ -9,6 +10,8 @@ export interface Score {
   salaire: number;
   mode: number;
   fraicheur: number;
+  /** Pénalité (≤ 0) : jours au bureau au-delà du confortable, non compensés par le salaire. */
+  presence: number;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -46,6 +49,24 @@ function mode(o: Offer, cfg: Config): number {
   return clamp(base + proximity, 0, 15);
 }
 
+/**
+ * Chaque jour au bureau au-delà de `comfortableDays` doit être payé `premiumPerExtraDay` de plus que la cible.
+ * Les jours non compensés coûtent 4 points chacun, pondérés par le trajet (×0,5 à côté, ×1,5 au trajet maximal).
+ * Ex. : 4 jours, 45 k€, 48 min → environ −5,8 ; 4 jours à 55 k€ → 0.
+ */
+function presence(o: Offer, cfg: Config): number {
+  const days = onsiteDays(o);
+  if (days === null) return 0;
+  const extra = days - cfg.presence.comfortableDays;
+  if (extra <= 0) return 0;
+  const salary = salaryForScore(o) ?? cfg.salary.min;
+  const needed = cfg.salary.target + extra * cfg.presence.premiumPerExtraDay;
+  const uncompensated = clamp((needed - salary) / cfg.presence.premiumPerExtraDay, 0, extra);
+  const commuteWeight = 0.5 + clamp((o.commuteMin ?? cfg.commute.max) / cfg.commute.max, 0, 1);
+  const penalty = Math.round(4 * uncompensated * commuteWeight * 10) / 10;
+  return penalty === 0 ? 0 : -penalty;
+}
+
 function fraicheur(postedAt: string | null, today: Date): number {
   if (!postedAt) return 4;
   const days = (today.getTime() - new Date(postedAt).getTime()) / 86_400_000;
@@ -64,7 +85,9 @@ export function score(o: Offer, cfg: Config, today: Date): Score {
     salaire: salaire(o, cfg),
     mode: mode(o, cfg),
     fraicheur: fraicheur(o.postedAt, today),
+    presence: presence(o, cfg),
   };
-  const total = Math.round((parts.poste + parts.stack + parts.salaire + parts.mode + parts.fraicheur) * 10) / 10;
+  const sum = parts.poste + parts.stack + parts.salaire + parts.mode + parts.fraicheur + parts.presence;
+  const total = Math.round(Math.max(0, sum) * 10) / 10;
   return { total, ...parts };
 }

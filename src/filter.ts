@@ -1,11 +1,13 @@
 import type { Config } from './config.js';
 import { isSeen, type SeenIndex } from './dedup.js';
+import { parseExperienceMin } from './experience.js';
 import { salaryForException, salaryForMinimum } from './salary.js';
 import type { Offer } from './types.js';
 
 export type ExclusionReason =
   | 'contrat'
   | 'deja_dans_sheet'
+  | 'experience'
   | 'salaire_inconnu'
   | 'salaire_min'
   | 'trajet'
@@ -25,7 +27,12 @@ const OTHER_CONTRACTS =
 export function isCdi(contract: string): boolean {
   const c = contract.toLowerCase();
   if (OTHER_CONTRACTS.test(c)) return false;
-  return /\bcdi\b|permanent/.test(c);
+  return /\bcdi\b|permanent|dur[ée]e ind[ée]termin[ée]e/.test(c);
+}
+
+/** Expérience exigée : champ de l'offre s'il est renseigné, sinon lue dans la description. */
+export function requiredExperience(o: Offer): number | null {
+  return o.experienceMin ?? parseExperienceMin(o.description);
 }
 
 const eligible: Verdict = { status: 'eligible' };
@@ -36,6 +43,9 @@ const exclu = (reason: ExclusionReason): Verdict => ({ status: 'exclu', reason }
 export function evaluate(o: Offer, cfg: Config, seen: SeenIndex): Verdict {
   if (!isCdi(o.contract)) return exclu('contrat');
   if (isSeen(o, seen)) return exclu('deja_dans_sheet');
+
+  const years = requiredExperience(o);
+  if (years !== null && years > cfg.experience.maxRequired) return exclu('experience');
 
   const minSalary = salaryForMinimum(o);
   if (minSalary === null) return exclu('salaire_inconnu');

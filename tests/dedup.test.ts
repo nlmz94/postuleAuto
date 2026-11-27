@@ -83,3 +83,10 @@ describe('isSeen', () => {
     expect(isSeen(o, idx)).toBe(true);
   });
 });
+
+describe('même offre sur deux sites (cas réels)', () => {
+  it('Edflex : intitulés WTTJ et HelloWork identiques une fois normalisés', () =>
+    expect(normalizeTitle('Développeur·se Backend senior – PHP/Symfony – API & Integrations')).toBe(
+      normalizeTitle('Développeur·se Backend Senior - PHP - Symfony - Api & Integrations H/F'),
+    ));
+});

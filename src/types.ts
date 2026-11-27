@@ -19,4 +19,8 @@ export interface Offer {
   applyMode: ApplyMode;
   language: 'fr' | 'en';
   description: string;
+  /** Années d'expérience minimum exigées par l'annonce ; absent → déduit de la description. */
+  experienceMin?: number | null;
+  /** Jours au bureau par semaine (0 à 5) ; absent → déduit du mode de travail ou de la description. */
+  onsiteDays?: number | null;
 }

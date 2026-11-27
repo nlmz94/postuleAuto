@@ -17,6 +17,8 @@ export const OfferSchema = z.object({
   applyMode: z.enum(['plateforme', 'externe', 'externe_compte']),
   language: z.enum(['fr', 'en']),
   description: z.string(),
+  experienceMin: z.number().int().min(0).nullable().optional(),
+  onsiteDays: z.number().int().min(0).max(5).nullable().optional(),
 });
 
 /** Valide un fichier d'offres ; lève une erreur listant les champs fautifs. */

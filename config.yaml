@@ -12,6 +12,11 @@ onsite:                 # 100 % sur site accepté seulement si…
   maxCommute: 30        # …et trajet ≤
 remote:                 # 100 % télétravail accepté seulement si…
   minSalary: 65000      # …milieu de fourchette ≥
+presence:                 # préférence (score), pas une exclusion
+  comfortableDays: 3      # jusqu'à 3 jours au bureau par semaine : aucune pénalité
+  premiumPerExtraDay: 5000  # chaque jour en plus doit être payé +5 k€ au-dessus de salary.target ; sinon pénalité, plus forte si le trajet est long
+experience:
+  maxRequired: 6        # une annonce qui exige plus d'années d'expérience est exclue (profil : 5 ans)
 run:
   target: 20            # candidatures envoyées par lancement
   perSiteCap:

@@ -14,6 +14,19 @@ describe('evaluate', () => {
   it('offre de base éligible', () => expect(ev({})).toEqual({ status: 'eligible' }));
   it('CDD exclu', () => expect(ev({ contract: 'CDD' })).toEqual(excluded('contrat')));
   it('« cdi » en minuscules accepté', () => expect(ev({ contract: 'cdi' })).toEqual({ status: 'eligible' }));
+  it('« contrat à durée indéterminée » accepté', () =>
+    expect(ev({ contract: 'Contrat à durée indéterminée' })).toEqual({ status: 'eligible' }));
+
+  describe('expérience exigée (max 6 ans)', () => {
+    it('10+ ans dans la description → exclu', () =>
+      expect(ev({ description: 'Solide expérience (10+ ans) en développement' })).toEqual(excluded('experience')));
+    it('6 ans → accepté', () => expect(ev({ description: "6 ans d'expérience minimum" })).toEqual({ status: 'eligible' }));
+    it('le champ experienceMin l’emporte sur la description', () =>
+      expect(ev({ experienceMin: 7, description: "3 ans d'expérience" })).toEqual(excluded('experience')));
+    it('experienceMin null → la description est lue', () =>
+      expect(ev({ experienceMin: null, description: "8 ans d'expérience" })).toEqual(excluded('experience')));
+    it('rien d’indiqué → accepté', () => expect(ev({ description: 'Poste en CDI.' })).toEqual({ status: 'eligible' }));
+  });
 
   it('déjà dans le Sheet', () => {
     const seen = buildSeenIndex([

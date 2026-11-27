@@ -47,7 +47,11 @@ Toutes dans `config.yaml` :
 - trajet ≤ 50 min en transports depuis le domicile
 - 100 % sur site : milieu de fourchette ≥ 60 k€ et trajet ≤ 30 min
 - 100 % télétravail : milieu de fourchette ≥ 65 k€
+- expérience exigée ≤ 6 ans (`experience.maxRequired`)
+- préférence (score) : au-delà de 3 jours au bureau, chaque jour doit valoir +5 k€ au-dessus de la cible, sinon l'offre est déclassée, d'autant plus que le trajet est long (`presence`)
 - jamais deux candidatures à la même offre (vérifié contre le Sheet)
+
+Les réponses aux questions de présélection des formulaires se trouvent dans `perso/profil.yaml`, section `questions`. Une valeur `A_COMPLETER` envoie l'offre en « À faire manuellement ».
 
 ## Développement
 
