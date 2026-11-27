@@ -114,7 +114,7 @@ Parcours `ranked` dans l'ordre jusqu'à **`run.target` candidatures avec le stat
    - Écris `application.json` (format `Application` de `src/sheet-row.ts`) : `offer` (l'objet `Offer` complet, tel que dans `offers.json`), `sentAt` (ISO, maintenant, ou `null`), `status`, `shortTitle` (court, ex. `Dev Symfony`), `companyLabel` (ex. `Société (ville)`).
    - `npx tsx src/cli/sheet-row.ts <dossier>/application.json --out <dossier>/ligne.tsv` indique la **ligne cible** (ex. `A8`).
    - Copie la TSV dans le presse-papiers (PowerShell) : `Set-Clipboard -Value (Get-Content -Raw -Encoding UTF8 '<dossier>/ligne.tsv')`.
-   - Dans la fenêtre, ouvre https://docs.google.com/spreadsheets/d/<sheet.id>/edit#gid=0 (une fois, puis garde l'onglet). Va sur la cellule cible via la zone de nom, en haut à gauche, puis colle avec Ctrl+V.
+   - Dans la fenêtre, ouvre `https://docs.google.com/spreadsheets/d/<sheet.id>/edit#gid=<sheet.gid>` (valeurs de `perso/config.yaml` ; une fois, puis garde l'onglet). Va sur la cellule cible via la zone de nom, en haut à gauche, puis colle avec Ctrl+V.
    - `npx tsx src/cli/sheet-verify.ts "<url de l'offre>"`. En cas d'échec, réessaie jusqu'à 3 fois à 10 s d'intervalle (l'export CSV peut avoir du retard). Si ça échoue toujours : PushNotification, puis pause et attente de l'utilisateur. N'écris plus rien dans le Sheet tant que ce n'est pas réglé.
 6. `log.ts` (statut final), puis `pause.ts between`.
 

@@ -29,7 +29,7 @@ pacing:
   actionMs: [2000, 7000]            # pause aléatoire entre deux actions
   betweenApplicationsS: [45, 120]   # pause aléatoire entre deux candidatures
 search:
-  home: "<domicile>"
+  home: "A_COMPLETER"      # renseigné dans perso/config.yaml (ignoré par git)
   keywords:
     fr:
       - développeur back-end PHP Symfony

@@ -2,6 +2,7 @@
 //   Affiche la ligne à coller (TSV) et la ligne du Sheet où la coller.
 //   Avec --out, écrit aussi la TSV dans un fichier UTF-8 (pour la copier dans le presse-papiers).
 import { readFileSync, writeFileSync } from 'node:fs';
+import { loadConfig, sheetCsvUrl } from '../config.js';
 import { fetchSheetCsv } from '../dedup.js';
 import { nextEmptyRow, toSheetRow, toTsv } from '../sheet-row.js';
 
@@ -12,5 +13,5 @@ if (!file || file === '--help') {
 }
 const tsv = toTsv(toSheetRow(JSON.parse(readFileSync(file, 'utf8'))));
 if (flag === '--out' && out) writeFileSync(out, tsv, 'utf8');
-console.log(`Ligne cible : A${nextEmptyRow(await fetchSheetCsv())}`);
+console.log(`Ligne cible : A${nextEmptyRow(await fetchSheetCsv(sheetCsvUrl(loadConfig())))}`);
 console.log(tsv);

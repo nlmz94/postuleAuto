@@ -1,8 +1,5 @@
 import type { Offer } from './types.js';
 
-export const SHEET_CSV_URL =
-  'https://docs.google.com/spreadsheets/d/<sheet.id>/export?format=csv&gid=0';
-
 export const SHEET_COLUMNS = [
   "Date de parution de l'offre",
   "Date d'envoi de la candidature",
@@ -71,7 +68,8 @@ export function parseSheetCsv(csv: string): SheetRow[] {
     .map((r) => Object.fromEntries(SHEET_COLUMNS.map((col, i) => [col, r[i] ?? ''])) as SheetRow);
 }
 
-export async function fetchSheetCsv(url = SHEET_CSV_URL): Promise<string> {
+/** Export CSV du Sheet de suivi ; l'URL vient de `sheetCsvUrl(loadConfig())`. */
+export async function fetchSheetCsv(url: string): Promise<string> {
   const res = await fetch(url, { redirect: 'follow' });
   if (!res.ok) throw new Error(`Lecture du Sheet impossible (HTTP ${res.status})`);
   return res.text();

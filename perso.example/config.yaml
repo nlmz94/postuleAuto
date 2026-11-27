@@ -1,0 +1,7 @@
+# Réglages personnels, superposés à config.yaml (copier dans perso/config.yaml).
+# Toute autre clé de config.yaml peut aussi être surchargée ici.
+search:
+  home: "A_COMPLETER"          # adresse du domicile, point de départ des trajets
+sheet:
+  id: "A_COMPLETER"            # identifiant du Google Sheet de suivi (dans son URL : /spreadsheets/d/<id>/edit)
+  gid: "0"                     # onglet (#gid=… dans l'URL)

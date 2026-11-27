@@ -27,6 +27,7 @@ cp -r perso.example perso          # puis remplir perso/
 - `perso/cv-data.fr.json`, `perso/cv-data.en.json` : contenu des CV, généré par Claude à partir des PDF
 - `perso/photo.jpg` : photo du CV, extraite du PDF
 - `perso/profil.yaml` : réponses types aux formulaires (prétentions, disponibilité…)
+- `perso/config.yaml` : adresse du domicile et identifiant du Google Sheet de suivi ; surcharge `config.yaml`
 
 Après un ajout ou un changement de PDF, `/postule` le détecte et propose de régénérer `cv-data`.
 
