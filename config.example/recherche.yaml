@@ -1,7 +1,7 @@
 # Recherche d'offres et déroulé d'un lancement.
 
 search:
-  home: ""              # adresse précise du domicile (numéro et voie) : à mettre plutôt dans perso/config.yaml
+  home: ""              # point de départ des trajets ; jamais envoyé aux sites d'emploi (seulement à Google Maps)
   region: ""            # zone passée aux sites (ex. Île-de-France, Lyon, Auvergne-Rhône-Alpes)
   fullRemotePass:       # true : passe supplémentaire « télétravail complet », pays entier
   keywords:             # recherches lancées sur chaque site, dans cet ordre

@@ -132,23 +132,47 @@ function readSource(source: string): unknown {
     .reduce<unknown>((acc, f) => deepMerge(acc, readYaml(join(source, f))), {});
 }
 
+const UNSET = /^\s*(A_COMPLETER)?\s*$/;
+const isUnset = (v: unknown) => v === null || v === undefined || (typeof v === 'string' && UNSET.test(v));
+
+/** Valeurs propres à chaque personne, laissées à A_COMPLETER dans config/ : à renseigner dans perso/config.yaml. */
+function missingPersonal(raw: unknown): string[] {
+  const get = (path: string) => path.split('.').reduce<unknown>((o, k) => (isObject(o) ? o[k] : undefined), raw);
+  const missing = ['search.home', 'search.region', 'salary.min', 'salary.target', 'sheet.id'].filter((p) => isUnset(get(p)));
+  const kw = get('search.keywords');
+  const count = isObject(kw) ? [kw.fr, kw.en].reduce<number>((n, l) => n + (Array.isArray(l) ? l.length : 0), 0) : 0;
+  if (count === 0) missing.push('search.keywords (fr ou en)');
+  return missing;
+}
+
 /**
- * Config publique (`config/*.yaml`), surchargée par `perso/config.yaml` (ignoré par git) :
- * domicile, Sheet, et tout réglage personnel.
+ * Config publique (`config/*.yaml`, valeurs neutres), surchargée dans l'ordre par `localPath`
+ * (par défaut `perso/config.yaml`, ignoré par git) : domicile, Sheet, critères et barème de la personne.
  */
-export function loadConfig(source = 'config', localPath: string | null = join(persoDir(), 'config.yaml')): Config {
-  const local = localPath && existsSync(localPath) ? localPath : null;
-  let raw = readSource(source);
-  if (local) raw = deepMerge(raw, readYaml(local));
+export function loadConfig(
+  source = 'config',
+  localPath: string | string[] | null = join(persoDir(), 'config.yaml'),
+): Config {
+  const locals = (localPath === null ? [] : [localPath].flat()).filter((p) => existsSync(p));
+  const raw = locals.reduce((acc, p) => deepMerge(acc, readYaml(p)), readSource(source));
+  const where = [source, ...locals].join(' + ');
+  const missing = missingPersonal(raw);
+  if (missing.length) {
+    throw new Error(
+      `Config incomplète (${where}) : à renseigner dans perso/config.yaml (voir perso.example/config.yaml) :\n` +
+        missing.map((m) => `- ${m}`).join('\n'),
+    );
+  }
   const result = ConfigSchema.safeParse(raw);
   if (!result.success) {
     const details = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n');
-    throw new Error(`Config invalide (${source}${local ? ` + ${local}` : ''}) :\n${details}`);
+    throw new Error(`Config invalide (${where}) :\n${details}`);
+  }
+  if (result.data.salary.target <= result.data.salary.min) {
+    throw new Error(`Config invalide (${where}) :\nsalary.target doit être supérieur à salary.min`);
   }
   return result.data;
 }
-
-const UNSET = /^\s*(A_COMPLETER)?\s*$/;
 
 /** URL d'export CSV du Sheet de suivi ; erreur explicite si `sheet.id` n'est pas renseigné. */
 export function sheetCsvUrl(cfg: Config): string {

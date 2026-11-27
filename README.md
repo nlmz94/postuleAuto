@@ -29,7 +29,7 @@ cp -r perso.example perso          # puis remplir perso/
 
 | Fichier | Contenu |
 |---|---|
-| `perso/config.yaml` | **obligatoire** : adresse du domicile (`search.home`) et identifiant du Sheet (`sheet.id`), plus tout paramètre à changer pour vous |
+| `perso/config.yaml` | **obligatoire** : point de départ des trajets, zone, mots-clés, salaire, identifiant du Sheet ; plus vos critères et votre barème |
 | `perso/cv/*.pdf` | vos CV sources, noms libres ; un CV = une variante |
 | `perso/cv-data.fr.json`, `perso/cv-data.en.json` | contenu des CV, généré par Claude à partir des PDF |
 | `perso/photo.jpg` | photo du CV, extraite du PDF |
@@ -54,11 +54,12 @@ Une nouvelle fenêtre du navigateur s'ouvre ; elle n'est jamais fermée par le p
 
 | Emplacement | Rôle | Versionné |
 |---|---|---|
-| `config/*.yaml` | valeurs par défaut (celles de l'auteur) | oui |
+| `config/*.yaml` | valeurs par défaut **neutres** : aucune restriction, aucun barème métier | oui |
 | `perso/config.yaml` | vos valeurs, superposées clé par clé à `config/` | non |
 | `config.example/*.yaml` | modèles vides, toutes les clés commentées | oui |
 
-Ordre de priorité : `perso/config.yaml` > `config/`. Les objets sont fusionnés, les listes remplacées en bloc.
+Ordre de priorité : `perso/config.yaml` > `config/`. Les clés `A_COMPLETER` de `config/` doivent être renseignées
+dans `perso/config.yaml` ; sinon le chargement liste celles qui manquent. Les objets sont fusionnés, les listes remplacées en bloc.
 Pour changer une valeur, il suffit de la réécrire dans `perso/config.yaml`, sans recopier le reste.
 Pour tout redéfinir, copiez `config.example/` dans `config/` et remplissez-le.
 
@@ -74,23 +75,27 @@ Pour tout redéfinir, copiez `config.example/` dans `config/` et remplissez-le.
 
 ### Principaux paramètres
 
-| Clé | Rôle | Défaut |
+| Clé | Rôle | Défaut neutre |
 |---|---|---|
+| `search.home` | point de départ des trajets (une adresse proche suffit) | **à renseigner** |
+| `search.region` | zone de recherche | **à renseigner** |
+| `search.keywords.fr` / `en` | recherches lancées sur chaque site | **à renseigner** |
+| `salary.min` | la borne haute de la fourchette (ou l'estimation) doit l'atteindre | **à renseigner** |
+| `salary.target` | salaire visé (prétentions, score) | **à renseigner** |
+| `sheet.id` / `gid` | Google Sheet de suivi | **à renseigner** / 0 |
 | `contract.label` / `accept` / `reject` | contrat recherché, motifs acceptés / refusés dans l'annonce | CDI |
-| `salary.min` | la borne haute de la fourchette (ou l'estimation) doit l'atteindre | 45 000 |
-| `salary.target` | salaire visé (prétentions, score) | 50 000 |
-| `commute.max` | trajet maximum en transports, en minutes | 50 |
-| `onsite.minSalary` / `maxCommute` | 100 % sur site accepté seulement au-dessus de ce salaire et sous ce trajet | 60 000 / 30 |
-| `remote.minSalary` | 100 % télétravail accepté seulement au-dessus de ce salaire | 65 000 |
-| `experience.maxRequired` | années d'expérience exigées au-delà desquelles l'offre est exclue | 6 |
-| `presence.comfortableDays` / `premiumPerExtraDay` | jours au bureau sans pénalité ; chaque jour en plus doit valoir ce supplément de salaire | 3 / 5 000 |
-| `search.home` | domicile, départ des trajets | à renseigner |
-| `search.region` | zone de recherche | Île-de-France |
-| `search.keywords.fr` / `en` | recherches lancées sur chaque site | profil back-end PHP |
+| `commute.max` | trajet maximum en transports, en minutes | 60 |
+| `onsite.minSalary` / `maxCommute` | 100 % sur site accepté seulement au-dessus de ce salaire et sous ce trajet | aucune condition |
+| `remote.minSalary` | 100 % télétravail accepté seulement au-dessus de ce salaire | aucune condition |
+| `experience.maxRequired` | années d'expérience exigées au-delà desquelles l'offre est exclue | aucune limite (99) |
+| `presence.comfortableDays` / `premiumPerExtraDay` | jours au bureau sans pénalité ; chaque jour en plus doit valoir ce supplément de salaire | 5 (désactivé) / 5 000 |
+| `scoring.poste.rules` / `stack.rules` | intitulés et technologies qui font monter une offre | aucune |
 | `run.target` / `testTarget` | candidatures par lancement réel / test | 20 / 3 |
-| `sites.<id>.enabled` / `cap` | site actif, candidatures maximum sur ce site | — |
-| `sheet.id` / `gid` | Google Sheet de suivi | à renseigner |
+| `sites.<id>.enabled` / `cap` | site actif, candidatures maximum sur ce site | 5 sites français |
 | `sheet.columns` | colonnes du Sheet, dans l'ordre | 15 colonnes |
+
+`search.home` n'est jamais envoyé aux sites d'emploi : il sert à estimer les trajets et de point de départ aux
+itinéraires Google Maps.
 
 Les motifs (`contract.*`, `scoring.*.rules`) sont des expressions régulières appliquées au texte en minuscules
 et sans accents.
@@ -100,19 +105,37 @@ par le journal des envois).
 
 ### Exemples
 
-Chercher à Lyon, sans Visiométiers, avec un autre salaire :
+Une config personnelle complète, à Lyon, pour un profil data, sans Visiométiers :
 
 ```yaml
 # perso/config.yaml
 search:
-  home: "12 rue de la République, 69002 Lyon"
+  home: "Place Bellecour, 69002 Lyon"
   region: Lyon
+  keywords:
+    fr: [développeur Python, data engineer]
+    en: [python developer]
   titleNoise: [lyon]
-sheet:
-  id: "1AbC…"
 salary:
   min: 40000
   target: 45000
+sheet:
+  id: "1AbC…"
+commute:
+  max: 45
+  verifyFrom: 35
+  verifyTo: 55
+experience:
+  maxRequired: 5
+scoring:
+  poste:
+    rules:
+      - { pattern: 'data engineer', points: 30 }
+      - { pattern: 'python', points: 25 }
+  stack:
+    rules:
+      - { group: langage, pattern: 'python', points: 15 }
+      - { group: outils, pattern: 'airflow|spark|dbt', points: 10 }
 sites:
   visiometiers:
     enabled: false
@@ -140,8 +163,6 @@ contract:
   reject: ['\bcdi\b', '\bcdd\b', 'alternance']
 ```
 
-Un autre métier : remplacer `scoring.poste.rules` et `scoring.stack.rules` (`score.yaml`) par les intitulés et
-technologies recherchés.
 
 ### Vérifier une config
 
@@ -168,7 +189,7 @@ Elles se trouvent dans `perso/profil.yaml`, section `questions`. Une valeur `A_C
 npm test
 ```
 
-Les tests utilisent uniquement `config/` (jamais `perso/`). `tests/config-example.test.ts` vérifie que
+Les tests utilisent `config/` et une personne fictive (`tests/fixtures/perso-test.yaml`), jamais `perso/`. `tests/config-example.test.ts` vérifie que
 `config.example/` garde les mêmes clés que `config/`.
 
 Conception : `docs/superpowers/specs/`, plan : `docs/superpowers/plans/`.

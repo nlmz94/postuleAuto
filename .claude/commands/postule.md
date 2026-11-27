@@ -14,6 +14,7 @@ Tu postules **au nom de l'utilisateur**, sans validation au cas par cas. Les rè
 ## Règles absolues
 
 - **N'invente rien.** Le CV, la lettre et les réponses se fondent uniquement sur `perso/cv-data.<lang>.json` et `perso/profil.yaml`. En cas de doute, l'offre passe en « À faire manuellement ».
+- **Domicile** : `search.home` ne sert qu'à estimer les trajets et comme départ d'un itinéraire Google Maps. Ne le saisis jamais dans un formulaire ni sur un site d'emploi ; pour une adresse demandée par un formulaire, utilise uniquement `perso/profil.yaml`.
 - **Aucun identifiant.** Ne tape jamais de mot de passe. Ne résous jamais de captcha. Ne crée aucun compte.
 - **Navigateur** : travaille uniquement dans la fenêtre ouverte à l'étape 1 (groupe d'onglets de l'extension). Ne ferme **jamais** de fenêtre ni d'onglet, même à la fin. Ne touche pas aux autres onglets.
 - **Rythme** : `npx tsx src/cli/pause.ts action` entre deux actions de navigation (chargement de page, clic de soumission), et `npx tsx src/cli/pause.ts between` entre deux candidatures. Seule exception : pour **lire** une série de fiches dans une liste de résultats, un script dans la page peut enchaîner les clics avec une attente aléatoire dans la plage `pacing.actionMs`. Jamais pour un formulaire de candidature.
@@ -25,7 +26,7 @@ Tu postules **au nom de l'utilisateur**, sans validation au cas par cas. Les rè
 ## 1. Préparation
 
 1. `runId` = date-heure `AAAAMMJJ-HHmm`. Dossier du jour : `candidatures/AAAA-MM-JJ/`.
-2. **Plan** : `npx tsx src/cli/plan.ts` (ou `plan.ts test`). Il donne l'objectif (`target`, `offersWanted`), le contrat recherché, la zone (`region`), le domicile (`home`), les statuts du Sheet, l'URL du Sheet et, pour chaque site actif : page d'accueil, recherches (URL prête, ou `null` = taper les mots-clés dans le champ du site), plafond (`cap`), libellés du Sheet et particularités (`notes`). Si `home` vaut `A_COMPLETER` ou si `sheet` commence par `NON CONFIGURÉ` (hors mode test), arrête-toi et renvoie au README.
+2. **Plan** : `npx tsx src/cli/plan.ts` (ou `plan.ts test`). Il donne l'objectif (`target`, `offersWanted`), le contrat recherché, la zone (`region`), le domicile (`home`), les statuts du Sheet, l'URL du Sheet et, pour chaque site actif : page d'accueil, recherches (URL prête, ou `null` = taper les mots-clés dans le champ du site), plafond (`cap`), libellés du Sheet et particularités (`notes`). Si `plan.ts` échoue (config incomplète ou invalide), arrête-toi, affiche son message et renvoie au README.
    Lis aussi `perso/profil.yaml`. Si `perso/` manque, arrête-toi et renvoie au README.
 3. **CV sources** : liste `perso/cv/*.pdf` et compare avec les champs `source` des variantes de `perso/cv-data.fr.json`. Si un PDF n'a pas de variante, ou si une variante pointe vers un PDF disparu, préviens l'utilisateur et propose de régénérer `cv-data` (fr et en) avant de continuer.
 4. Charge les outils `mcp__claude-in-chrome__*` (un seul appel ToolSearch). Appelle `tabs_context_mcp` avec `createIfEmpty: true` : c'est la **nouvelle fenêtre** du lancement.

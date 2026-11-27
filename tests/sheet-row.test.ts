@@ -3,7 +3,7 @@ import { toSheetRow, toTsv, verifyRow, type Application } from '../src/sheet-row
 import { toSheetRowObject } from '../src/dedup.js';
 import { loadConfig } from '../src/config.js';
 
-const cfg = loadConfig('config', null);
+const cfg = loadConfig('config', 'tests/fixtures/perso-test.yaml');
 import { makeOffer } from './helpers.js';
 
 const app = (over: Partial<Application> = {}, offer = {}): Application => ({

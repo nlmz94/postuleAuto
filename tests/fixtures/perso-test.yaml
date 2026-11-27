@@ -1,0 +1,57 @@
+# Config de test : personne fictive (dev back-end PHP en Île-de-France), superposée à config/.
+search:
+  home: "10 rue Exemple, 75011 Paris"
+  region: "Île-de-France"
+  keywords:
+    fr:
+      - développeur back-end PHP Symfony
+      - développeur back-end
+      - développeur full stack PHP
+      - référent technique développeur
+      - lead développeur
+    en:
+      - backend developer PHP Symfony
+      - senior backend engineer
+      - tech lead developer
+  titleNoise: [paris, ile de france, idf]
+sheet:
+  id: "TEST_SHEET_ID"
+
+# Préférences de recherche
+contract:
+  label: CDI
+salary:
+  min: 45000
+  target: 50000
+  estimateMargin: 5000
+commute:
+  max: 50
+  verifyFrom: 40
+  verifyTo: 60
+onsite:
+  minSalary: 60000
+  maxCommute: 30
+remote:
+  minSalary: 65000
+experience:
+  maxRequired: 6
+presence:
+  comfortableDays: 3
+  premiumPerExtraDay: 5000
+  pointsPerDay: 4
+
+scoring:
+  poste:
+    default: 8
+    rules:
+      - { pattern: 'back[\s-]?end', points: 30 }
+      - { pattern: '\blead\b|referent|architecte?\b|architect', points: 24 }
+      - { pattern: 'full[\s-]?stack', points: 18 }
+      - { pattern: '\bphp\b|symfony|\bapi\b', points: 30 }
+  stack:
+    max: 25
+    rules:
+      - { group: langage, pattern: '\bphp\b|symfony', points: 17 }
+      - { group: langage, pattern: '\bnode|typescript|nestjs', points: 10 }
+      - { group: front, pattern: '\bvue|nuxt', points: 4 }
+      - { group: devops, pattern: 'docker|kubernetes|\bk8s\b|\bgcp\b', points: 4 }

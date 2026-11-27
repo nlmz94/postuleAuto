@@ -1,34 +1,40 @@
 # Réglages personnels, superposés à config/*.yaml (copier dans perso/config.yaml, ignoré par git).
-# Seules les deux premières valeurs sont obligatoires ; toute autre clé de config/ peut être surchargée ici,
-# les objets sont fusionnés et les listes remplacées en bloc. Exemples commentés ci-dessous.
+# config/ ne contient que des valeurs neutres : les clés A_COMPLETER ci-dessous sont obligatoires.
+# Toute autre clé de config/ peut être surchargée ici (objets fusionnés, listes remplacées en bloc).
 
 search:
-  home: "A_COMPLETER"          # adresse précise du domicile (numéro et voie), point de départ des trajets
-  # region: "Auvergne-Rhône-Alpes"
-  # titleNoise: [lyon, rhone]
-  # keywords:
-  #   fr: [développeur Python, data engineer]
-  #   en: [python developer]
+  home: A_COMPLETER            # point de départ des trajets (une adresse proche suffit) ; jamais envoyée aux sites
+                               # d'emploi, seulement à Google Maps pour vérifier un itinéraire
+  region: A_COMPLETER          # zone de recherche, ex. Île-de-France, Lyon
+  keywords:                    # recherches lancées sur chaque site (au moins une)
+    fr: []                     # ex. [développeur back-end PHP, lead développeur]
+    en: []                     # ex. [backend developer]
+  titleNoise: []               # lieux à ignorer dans les intitulés, ex. [paris, ile de france, idf]
+
+salary:
+  min: A_COMPLETER             # borne haute de la fourchette (ou estimation) doit l'atteindre, ex. 45000
+  target: A_COMPLETER          # salaire visé, > min, ex. 50000
 
 sheet:
-  id: "A_COMPLETER"            # identifiant du Google Sheet de suivi (dans son URL : /spreadsheets/d/<id>/edit)
+  id: A_COMPLETER              # identifiant du Google Sheet de suivi (dans son URL : /spreadsheets/d/<id>/edit)
   gid: "0"                     # onglet (#gid=… dans l'URL)
 
-# salary:
-#   min: 40000
-#   target: 45000
-# commute:
-#   max: 40
-# contract:
-#   label: CDI
-# run:
-#   target: 10
+# Facultatif : par défaut aucune restriction (voir config/criteres.yaml).
+# commute: { max: 50, verifyFrom: 40, verifyTo: 60 }
+# onsite: { minSalary: 60000, maxCommute: 30 }     # conditions pour un poste 100 % sur site
+# remote: { minSalary: 65000 }                     # conditions pour un poste 100 % télétravail
+# experience: { maxRequired: 6 }
+# presence: { comfortableDays: 3 }                 # jours au bureau sans pénalité
+
+# Facultatif : barème propre au métier (sans règles, poste et stack ne départagent pas les offres).
+# scoring:
+#   poste:
+#     rules:
+#       - { pattern: 'back[\s-]?end', points: 30 }
+#   stack:
+#     rules:
+#       - { group: langage, pattern: '\bphp\b|symfony', points: 17 }
+
+# Facultatif : sites.
 # sites:
-#   visiometiers:
-#     enabled: false
-#   indeed:
-#     name: Indeed
-#     cap: 10
-#     home: https://fr.indeed.com/
-#     search: "https://fr.indeed.com/jobs?q={keywords}&l={region}"
-#     label: Indeed
+#   visiometiers: { enabled: false }

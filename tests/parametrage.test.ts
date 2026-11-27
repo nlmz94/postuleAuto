@@ -13,9 +13,9 @@ import { makeOffer } from './helpers.js';
 const withOverride = (yaml: string): Config => {
   const f = join(mkdtempSync(join(tmpdir(), 'param-')), 'config.yaml');
   writeFileSync(f, yaml);
-  return loadConfig('config', f);
+  return loadConfig('config', ['tests/fixtures/perso-test.yaml', f]);
 };
-const base = loadConfig('config', null);
+const base = loadConfig('config', 'tests/fixtures/perso-test.yaml');
 const today = new Date('2026-11-27T12:00:00');
 
 describe('contrat', () => {

@@ -5,7 +5,7 @@ import { buildSeenIndex } from '../src/dedup.js';
 import { makeOffer } from './helpers.js';
 import type { Offer } from '../src/types.js';
 
-const cfg = loadConfig('config', null);
+const cfg = loadConfig('config', 'tests/fixtures/perso-test.yaml');
 const empty = buildSeenIndex([]);
 const ev = (o: Partial<Offer>) => evaluate(makeOffer(o), cfg, empty);
 const excluded = (reason: string) => ({ status: 'exclu', reason });

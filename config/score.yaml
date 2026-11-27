@@ -1,22 +1,15 @@
 # Barème du classement des offres éligibles (select.ts). Total sur 100 environ.
+# Les règles de poste et de stack dépendent du métier : à définir dans perso/config.yaml.
 # Les motifs sont des expressions régulières appliquées au texte en minuscules et sans accents.
 
 scoring:
   poste:                # intitulé de l'offre : le premier motif qui correspond donne les points
-    default: 8
-    rules:
-      - { pattern: 'back[\s-]?end', points: 30 }
-      - { pattern: '\blead\b|referent|architecte?\b|architect', points: 24 }
-      - { pattern: 'full[\s-]?stack', points: 18 }
-      - { pattern: '\bphp\b|symfony|\bapi\b', points: 30 }   # poste back-end sans le mot « back-end »
+    default: 15         # sans règle, toutes les offres ont les mêmes points de poste
+    rules: []           # ex. - { pattern: 'back[\s-]?end', points: 30 }
 
   stack:                # intitulé + description : meilleur motif de chaque groupe, groupes additionnés, plafonné à max
     max: 25
-    rules:
-      - { group: langage, pattern: '\bphp\b|symfony', points: 17 }
-      - { group: langage, pattern: '\bnode|typescript|nestjs', points: 10 }
-      - { group: front, pattern: '\bvue|nuxt', points: 4 }
-      - { group: devops, pattern: 'docker|kubernetes|\bk8s\b|\bgcp\b', points: 4 }
+    rules: []           # ex. - { group: langage, pattern: 'python', points: 15 }
 
   salaire:              # milieu de fourchette (ou estimation décotée de 10 %)
     unknown: 6          # aucun salaire

@@ -12,7 +12,7 @@ import {
 import { loadConfig } from '../src/config.js';
 import { makeOffer } from './helpers.js';
 
-const cfg = loadConfig('config', null);
+const cfg = loadConfig('config', 'tests/fixtures/perso-test.yaml');
 const rows = parseSheetCsv(readFileSync('tests/fixtures/sheet.csv', 'utf8'), cfg.sheet.columns);
 const idx = buildSeenIndex(rows, cfg.search.titleNoise);
 

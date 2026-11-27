@@ -1,22 +1,14 @@
-# Recherche d'offres et déroulé d'un lancement.
+# Recherche d'offres et déroulé d'un lancement. A_COMPLETER = à renseigner dans perso/config.yaml.
 
 search:
-  home: "A_COMPLETER"          # adresse du domicile, point de départ des trajets : à renseigner dans perso/config.yaml
-  region: "Île-de-France"      # zone de recherche passée aux sites
+  home: A_COMPLETER            # adresse du point de départ des trajets (jamais envoyée aux sites d'emploi)
+  region: A_COMPLETER          # zone de recherche passée aux sites (ex. Île-de-France, Lyon)
   fullRemotePass: true         # passe supplémentaire « télétravail complet », pays entier
-  keywords:                    # recherches lancées sur chaque site, dans cet ordre
-    fr:
-      - développeur back-end PHP Symfony
-      - développeur back-end
-      - développeur full stack PHP
-      - référent technique développeur
-      - lead développeur
-    en:
-      - backend developer PHP Symfony
-      - senior backend engineer
-      - tech lead developer
-  # Mots ignorés quand on compare deux intitulés (même offre publiée sur plusieurs sites).
-  titleNoise: [paris, ile de france, idf]
+  keywords:                    # recherches lancées sur chaque site, dans cet ordre (au moins une)
+    fr: []
+    en: []
+  # Mots ignorés quand on compare deux intitulés (même offre publiée sur plusieurs sites), ex. [lyon, rhone].
+  titleNoise: []
 
 run:
   target: 20            # candidatures envoyées par lancement réel
