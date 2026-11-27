@@ -66,3 +66,13 @@ describe('verifyRow', () => {
     expect(v.problem).toMatch(/décal/);
   });
 });
+
+describe('nextEmptyRow', () => {
+  it('ligne suivant la dernière ligne non vide (en-tête = ligne 1)', async () => {
+    const { nextEmptyRow } = await import('../src/sheet-row.js');
+    const { readFileSync } = await import('node:fs');
+    expect(nextEmptyRow(readFileSync('tests/fixtures/sheet.csv', 'utf8'))).toBe(6);
+    expect(nextEmptyRow('a,b\n')).toBe(2);
+    expect(nextEmptyRow('a,b\n1,2\n,\n3,4\n,\n')).toBe(5);
+  });
+});

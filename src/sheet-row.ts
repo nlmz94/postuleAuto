@@ -1,4 +1,4 @@
-import { canonicalUrl, SHEET_COLUMNS, type SheetRow } from './dedup.js';
+import { canonicalUrl, parseCsv, SHEET_COLUMNS, type SheetRow } from './dedup.js';
 import { parseSalary } from './salary.js';
 import type { Offer } from './types.js';
 
@@ -64,4 +64,14 @@ export function verifyRow(rows: SheetRow[], url: string): { ok: boolean; problem
     return { ok: true };
   }
   return { ok: false, problem: `Ligne absente du Sheet pour ${url}` };
+}
+
+/** Numéro (1-based) de la ligne du Sheet où coller : juste après la dernière ligne non vide. */
+export function nextEmptyRow(csv: string): number {
+  const records = parseCsv(csv.replace(/^\uFEFF/, ''));
+  let last = 0;
+  records.forEach((r, i) => {
+    if (r.some((v) => v.trim() !== '')) last = i + 1;
+  });
+  return last + 1;
 }

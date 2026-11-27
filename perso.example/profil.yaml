@@ -1,0 +1,41 @@
+# Réponses types aux formulaires de candidature.
+# Toute valeur A_COMPLETER bloque les formulaires qui l'exigent (l'offre passe en « À faire manuellement »).
+
+identite:
+  prenom: A_COMPLETER
+  nom: A_COMPLETER
+  email: A_COMPLETER
+  telephone: A_COMPLETER
+  telephone_international: A_COMPLETER
+  linkedin: A_COMPLETER
+  ville: A_COMPLETER
+  code_postal: A_COMPLETER
+  pays: A_COMPLETER
+
+recherche:
+  contrat: A_COMPLETER
+  pretentions_annuelles_brut: A_COMPLETER
+  disponibilite: A_COMPLETER
+  preavis: A_COMPLETER
+  mobilite_geographique: A_COMPLETER
+  teletravail_souhaite: A_COMPLETER
+
+situation:
+  autorisation_travail_france: A_COMPLETER
+  annees_experience: A_COMPLETER
+  niveau: A_COMPLETER
+  dernier_poste: A_COMPLETER
+  diplome_plus_eleve: A_COMPLETER
+
+langues:
+  francais: A_COMPLETER
+  anglais: A_COMPLETER
+  arabe: A_COMPLETER
+
+# À compléter par l'utilisateur
+divers:
+  permis_b: A_COMPLETER
+  vehicule: A_COMPLETER
+  rqth: A_COMPLETER
+  salaire_actuel_ou_dernier: A_COMPLETER
+  comment_avez_vous_connu: le site de l'annonce

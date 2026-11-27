@@ -65,7 +65,7 @@ export function parseCsv(csv: string): string[][] {
 
 /** Lignes du Sheet (en-tête exclu), lignes entièrement vides ignorées. */
 export function parseSheetCsv(csv: string): SheetRow[] {
-  const [, ...data] = parseCsv(csv.replace(/^﻿/, ''));
+  const [, ...data] = parseCsv(csv.replace(/^\uFEFF/, ''));
   return data
     .filter((r) => r.some((v) => v.trim() !== ''))
     .map((r) => Object.fromEntries(SHEET_COLUMNS.map((col, i) => [col, r[i] ?? ''])) as SheetRow);
