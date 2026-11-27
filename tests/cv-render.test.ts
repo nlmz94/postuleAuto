@@ -39,6 +39,10 @@ describe('renderCvHtml', () => {
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
     expect(html).toContain('<strong>back-end PHP</strong>');
   });
+  it('typographie des deux-points selon la langue', () => {
+    expect(renderCvHtml(variantCv(loadCvData('fr'), 'backend'))).toContain('Langues :</strong>');
+    expect(renderCvHtml(variantCv(loadCvData('en'), 'backend'))).toContain('Languages:</strong>');
+  });
   it('échappe le HTML du contenu', () => {
     const cv = variantCv(loadCvData('fr'), 'backend');
     cv.summary = '<script>x</script>';

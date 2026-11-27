@@ -78,6 +78,6 @@ export function renderCvHtml(cv: CvData): string {
 <h2>${L.skills}</h2><table class="skills">${skills}</table>
 <h2>${L.exp}</h2>${jobs}
 <h2>${L.edu}</h2>${edu}
-<div class="langs"><strong>${L.langs} :</strong> ${esc(cv.languages)}</div>
+<div class="langs"><strong>${L.langs}${cv.lang === 'fr' ? ' :' : ':'}</strong> ${esc(cv.languages)}</div>
 </div></body></html>`;
 }

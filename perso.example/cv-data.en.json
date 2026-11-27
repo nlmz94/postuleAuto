@@ -1,0 +1,77 @@
+{
+  "base": {
+    "lang": "en",
+    "name": "Camille Exemple",
+    "title": "",
+    "contact": "Lyon (69) · camille@example.com · 06 00 00 00 00",
+    "summary": "",
+    "skills": [
+      {
+        "label": "Back-end",
+        "value": "PHP 8, Symfony 7, REST API"
+      },
+      {
+        "label": "Data",
+        "value": "MySQL, Redis"
+      },
+      {
+        "label": "Lead",
+        "value": "Code review, mentoring"
+      },
+      {
+        "label": "Basics",
+        "value": "Go, Java",
+        "notion": true
+      }
+    ],
+    "experience": [
+      {
+        "company": "Exemple SA",
+        "role": "Back-end developer",
+        "dates": "2021 – 2026 · 5 years",
+        "context": "Lyon · Team of 4",
+        "intro": "A booking platform.",
+        "groups": [
+          {
+            "heading": "Technical lead",
+            "dates": "2024 – 2026",
+            "bullets": [
+              "**Technical leadership**: architecture decisions."
+            ]
+          }
+        ]
+      }
+    ],
+    "education": [
+      {
+        "title": "Master in Computer Science",
+        "school": "Example University",
+        "dates": "2019 – 2021"
+      }
+    ],
+    "languages": "French, fluent · English, fluent"
+  },
+  "variants": {
+    "backend": {
+      "source": "cv-back.pdf",
+      "title": "PHP back-end developer · 5 years of experience",
+      "summary": "**PHP back-end** developer, 5 years in production.",
+      "keywords": [
+        "back-end",
+        "backend",
+        "php",
+        "symfony"
+      ]
+    },
+    "lead": {
+      "source": "cv-lead.pdf",
+      "title": "Full stack developer · Technical lead · 5 years of experience",
+      "summary": "**Full stack** developer, technical lead.",
+      "keywords": [
+        "full stack",
+        "fullstack",
+        "lead"
+      ]
+    }
+  }
+}
