@@ -16,6 +16,11 @@ describe('checkOverride', () => {
   it('refuse une techno qui n’est qu’une notion dans le titre', () => {
     expect(problems({ title: 'Développeur Java senior · 5 ans' }).join(' ')).toMatch(/Java/);
   });
+  it('refuse une notion dans le titre même si elle apparaît aussi dans l’expérience', () => {
+    const src = loadCvData('fr');
+    src.base.experience[0].groups[0].bullets.push('Extension Keycloak en Java.');
+    expect(checkOverride({ ...base, title: 'Développeur Java · 5 ans' }, src).join(' ')).toMatch(/Java/);
+  });
   it('refuse une techno absente des sources dans l’accroche', () => {
     expect(problems({ summary: 'Expert **React** et PHP.' }).join(' ')).toMatch(/React/);
   });

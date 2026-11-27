@@ -37,7 +37,7 @@ function sourceTexts(source: CvDataFile) {
   const { skills, ...rest } = source.base;
   const strong = JSON.stringify(rest) + JSON.stringify(skills.filter((s) => !s.notion)) + JSON.stringify(source.variants);
   const notions = JSON.stringify(skills.filter((s) => s.notion));
-  return { strong, all: strong + notions };
+  return { strong, notions, all: strong + notions };
 }
 
 function yearsMention(source: CvDataFile): string | null {
@@ -54,12 +54,12 @@ export function checkOverride(o: CvOverride, source: CvDataFile): string[] {
   if (o.variant && !source.variants[o.variant]) {
     return [`Variante inconnue : ${o.variant} (disponibles : ${Object.keys(source.variants).join(', ')})`];
   }
-  const { strong, all } = sourceTexts(source);
+  const { notions, all } = sourceTexts(source);
 
   if (o.title) {
     for (const t of mentions(o.title)) {
       if (!termRe(t).test(all)) problems.push(`Titre : « ${t} » absent des CV sources`);
-      else if (!termRe(t).test(strong)) problems.push(`Titre : « ${t} » n'est qu'une notion dans les CV sources`);
+      else if (termRe(t).test(notions)) problems.push(`Titre : « ${t} » n'est qu'une notion dans les CV sources`);
     }
     const years = yearsMention(source);
     if (years && !o.title.toLowerCase().includes(years.toLowerCase())) {
