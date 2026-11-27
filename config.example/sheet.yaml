@@ -1,0 +1,17 @@
+# Google Sheet de suivi des candidatures.
+
+sheet:
+  id: ""                # dans l'URL : /spreadsheets/d/<id>/edit : à mettre plutôt dans perso/config.yaml
+  gid: "0"              # onglet : #gid=… dans l'URL
+  dateFormat:           # DD/MM/YYYY, MM/DD/YYYY ou YYYY-MM-DD
+  statuses:
+    sent: ""            # statut d'une candidature envoyée
+    manual: ""          # statut d'une candidature à faire à la main
+  # Colonnes dans l'ordre du Sheet. value = donnée écrite ; sans value, la colonne reste vide (remplie à la main).
+  # Valeurs : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary.
+  # Une colonne url est obligatoire.
+  columns:
+    - { header: "", value: url }
+  salaryLabels:
+    unknown: ""         # salaire non indiqué
+    estimated: ""       # salaire estimé, {k} = montant en k€ (ex. "Non indiqué (estimé ~{k} k€)")

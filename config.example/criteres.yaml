@@ -1,0 +1,32 @@
+# Critères de sélection : une offre qui en enfreint un est exclue.
+# Motifs = expressions régulières, appliquées au texte en minuscules et sans accents.
+
+contract:
+  label: ""             # type de contrat recherché, écrit dans le Sheet (ex. CDI, Freelance)
+  accept: []            # au moins un motif doit correspondre au contrat de l'annonce (ex. '\bcdi\b', 'permanent')
+  reject: []            # aucun ne doit correspondre (ex. '\bcdd\b', 'alternance')
+
+salary:                 # montants annuels bruts, en euros
+  min:                  # borne haute de la fourchette (ou estimation) doit atteindre ce montant
+  target:               # salaire visé : base du score et de la règle de présence
+  estimateMargin:       # marge retirée d'un salaire estimé pour les exceptions ci-dessous
+
+commute:                # minutes en transports, porte à porte, depuis search.home
+  max:                  # au-delà : exclue
+  verifyFrom:           # une estimation entre verifyFrom et verifyTo est vérifiée sur Google Maps
+  verifyTo:
+
+onsite:                 # 100 % sur site accepté seulement si…
+  minSalary:            # …milieu de fourchette ≥
+  maxCommute:           # …et trajet ≤ (minutes)
+
+remote:                 # 100 % télétravail accepté seulement si…
+  minSalary:            # …milieu de fourchette ≥
+
+experience:
+  maxRequired:          # années d'expérience exigées au-delà desquelles l'offre est exclue
+
+presence:               # préférence (score), pas une exclusion
+  comfortableDays:      # jours au bureau par semaine sans pénalité (0 à 5)
+  premiumPerExtraDay:   # chaque jour en plus doit être payé autant au-dessus de salary.target…
+  pointsPerDay:         # …sinon ce nombre de points perdus par jour (0 = désactivé)

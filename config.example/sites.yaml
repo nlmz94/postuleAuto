@@ -1,0 +1,14 @@
+# Sites d'emploi parcourus. Une entrée par site ; l'identifiant (ici « monsite ») est libre :
+# minuscules, chiffres, - ou _.
+
+sites:
+  monsite:
+    name: ""            # nom affiché
+    enabled: true       # false : site ignoré
+    secondary: false    # true : source d'appoint, ignorée sans prévenir si déconnectée ou vide
+    cap:                # candidatures maximum par lancement sur ce site
+    home: ""            # page qui montre si la session est ouverte (ex. https://www.monsite.fr/mon-compte)
+    search:             # URL de recherche avec {keywords} et {region}, ou vide pour taper dans le champ du site
+    label: ""           # valeur de la colonne « site » du Sheet
+    labelExternal:      # libellé quand la candidature part sur le site de l'entreprise ({company} remplacé)
+    notes: []           # particularités utiles à l'agent (où trouver le contrat, pièges…)

@@ -1,0 +1,29 @@
+# Barème du classement des offres retenues. Motifs = expressions régulières sur le texte en minuscules sans accents.
+
+scoring:
+  poste:                # intitulé : le premier motif qui correspond donne ses points
+    default:            # points si aucun motif ne correspond
+    rules: []           # ex. - { pattern: 'back[\s-]?end', points: 30 }
+
+  stack:                # intitulé + description : meilleur motif de chaque groupe, groupes additionnés
+    max:                # plafond
+    rules: []           # ex. - { group: langage, pattern: 'python', points: 15 }
+
+  salaire:
+    unknown:            # points sans aucun salaire
+    atTarget:           # points à salary.target (de 0 à salary.min jusqu'à atTarget)
+    max:                # plafond au-dessus de la cible…
+    stepAboveTarget:    # …un point de plus par tranche de ce montant
+
+  mode:                 # mode de travail, plus un bonus de proximité
+    teletravail:
+    hybride:
+    inconnu:
+    sur_site:
+    proximity:          # bonus à trajet nul, 0 à commute.max
+    max:                # plafond
+
+  fraicheur:            # ancienneté de l'annonce
+    unknown:            # date inconnue
+    steps: []           # ex. - { maxDays: 2, points: 10 }
+    older:              # au-delà de la dernière tranche

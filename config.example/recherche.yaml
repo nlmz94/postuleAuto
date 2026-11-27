@@ -1,0 +1,19 @@
+# Recherche d'offres et déroulé d'un lancement.
+
+search:
+  home: ""              # adresse précise du domicile (numéro et voie) : à mettre plutôt dans perso/config.yaml
+  region: ""            # zone passée aux sites (ex. Île-de-France, Lyon, Auvergne-Rhône-Alpes)
+  fullRemotePass:       # true : passe supplémentaire « télétravail complet », pays entier
+  keywords:             # recherches lancées sur chaque site, dans cet ordre
+    fr: []              # ex. [développeur back-end PHP, lead développeur]
+    en: []              # ex. [backend developer]
+  titleNoise: []        # mots ignorés pour reconnaître une même offre sur deux sites (lieux : [lyon, rhone])
+
+run:
+  target:               # candidatures envoyées par lancement réel
+  testTarget:           # offres traitées par /postule test
+  offersPerTarget:      # offres à collecter par candidature visée (3 = 3 × target)
+
+pacing:                 # pauses aléatoires, pour un rythme humain
+  actionMs: []          # entre deux actions, en millisecondes : [min, max]
+  betweenApplicationsS: []      # entre deux candidatures, en secondes : [min, max]

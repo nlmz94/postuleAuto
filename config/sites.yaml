@@ -13,6 +13,7 @@
 sites:
   linkedin:
     name: LinkedIn
+    enabled: true
     cap: 15
     home: https://www.linkedin.com/jobs/
     search: "https://www.linkedin.com/jobs/search/?keywords={keywords}&location={region}&sortBy=DD"
