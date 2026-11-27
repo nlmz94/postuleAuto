@@ -1,0 +1,63 @@
+import { describe, it, expect } from 'vitest';
+import { evaluate } from '../src/filter.js';
+import { loadConfig } from '../src/config.js';
+import { buildSeenIndex } from '../src/dedup.js';
+import { makeOffer } from './helpers.js';
+import type { Offer } from '../src/types.js';
+
+const cfg = loadConfig();
+const empty = buildSeenIndex([]);
+const ev = (o: Partial<Offer>) => evaluate(makeOffer(o), cfg, empty);
+const excluded = (reason: string) => ({ status: 'exclu', reason });
+
+describe('evaluate', () => {
+  it('offre de base éligible', () => expect(ev({})).toEqual({ status: 'eligible' }));
+  it('CDD exclu', () => expect(ev({ contract: 'CDD' })).toEqual(excluded('contrat')));
+  it('« cdi » en minuscules accepté', () => expect(ev({ contract: 'cdi' })).toEqual({ status: 'eligible' }));
+
+  it('déjà dans le Sheet', () => {
+    const seen = buildSeenIndex([
+      { "Lien de l'offre": makeOffer().url, 'Nom de la société': '', 'Poste proposé': '' } as never,
+    ]);
+    expect(evaluate(makeOffer(), cfg, seen)).toEqual(excluded('deja_dans_sheet'));
+  });
+
+  it('borne haute sous 45 k€', () => expect(ev({ salaryText: '38-44 k€' })).toEqual(excluded('salaire_min')));
+  it('borne haute à 48 k€ passe', () => expect(ev({ salaryText: '40-48 k€' })).toEqual({ status: 'eligible' }));
+  it('aucun salaire ni estimation', () =>
+    expect(ev({ salaryText: null, salaryEstimate: null })).toEqual(excluded('salaire_inconnu')));
+
+  describe('100 % télétravail', () => {
+    const remote = { workMode: 'teletravail' as const, commuteMin: null, commuteSource: null };
+    it('milieu 60 k€ refusé', () => expect(ev({ ...remote, salaryText: '55-65 k€' })).toEqual(excluded('teletravail_salaire')));
+    it('milieu 65 k€ accepté, trajet ignoré', () => expect(ev({ ...remote, salaryText: '60-70 k€' })).toEqual({ status: 'eligible' }));
+    it('estimation 68 k€ refusée (marge 5 k€)', () =>
+      expect(ev({ ...remote, salaryText: null, salaryEstimate: 68000 })).toEqual(excluded('teletravail_salaire')));
+    it('estimation 70 k€ acceptée', () =>
+      expect(ev({ ...remote, salaryText: null, salaryEstimate: 70000 })).toEqual({ status: 'eligible' }));
+  });
+
+  describe('100 % sur site', () => {
+    const onsite = { workMode: 'sur_site' as const };
+    it('60 k€ et 25 min accepté', () => expect(ev({ ...onsite, salaryText: '55-65 k€', commuteMin: 25 })).toEqual({ status: 'eligible' }));
+    it('60 k€ et 35 min refusé', () =>
+      expect(ev({ ...onsite, salaryText: '55-65 k€', commuteMin: 35 })).toEqual(excluded('sur_site_conditions')));
+    it('55 k€ et 15 min refusé', () =>
+      expect(ev({ ...onsite, salaryText: '50-60 k€', commuteMin: 15 })).toEqual(excluded('sur_site_conditions')));
+    it('trajet estimé 35 min à vérifier', () =>
+      expect(ev({ ...onsite, salaryText: '60-70 k€', commuteMin: 35, commuteSource: 'estime' })).toEqual({
+        status: 'a_verifier',
+        reason: 'trajet_limite',
+      }));
+  });
+
+  describe('trajet (hybride)', () => {
+    it('55 min vérifié Maps refusé', () => expect(ev({ commuteMin: 55 })).toEqual(excluded('trajet')));
+    it('55 min estimé à vérifier', () =>
+      expect(ev({ commuteMin: 55, commuteSource: 'estime' })).toEqual({ status: 'a_verifier', reason: 'trajet_limite' }));
+    it('65 min estimé refusé', () => expect(ev({ commuteMin: 65, commuteSource: 'estime' })).toEqual(excluded('trajet')));
+    it('35 min estimé éligible', () => expect(ev({ commuteMin: 35, commuteSource: 'estime' })).toEqual({ status: 'eligible' }));
+    it('trajet inconnu', () => expect(ev({ commuteMin: null, commuteSource: null })).toEqual(excluded('trajet_inconnu')));
+    it('mode inconnu traité comme hybride', () => expect(ev({ workMode: 'inconnu' })).toEqual({ status: 'eligible' }));
+  });
+});
