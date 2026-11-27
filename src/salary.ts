@@ -7,17 +7,22 @@ export interface SalaryRange {
 }
 
 const NUMBER = /(\d{1,3}(?:[   .]\d{3})+|\d+(?:[.,]\d+)?)\s*(k)?/gi;
+// Mentions de mois qui ne sont pas une unité de salaire : « 13e mois », « prime de 2 mois », « essai 3 mois ».
+const MONTH_COUNTS = /\d+\s*(?:e|è|ème|eme|er|ieme|ième)?\s*mois/gi;
+const MONTHLY_UNIT = /\/\s*mois|par mois|mensuel|\/\s*month|per month|monthly/i;
+const DAILY_UNIT = /\/\s*jour|par jour|\btjm\b|\/\s*j\b|per day|daily/i;
 
 /** Fourchette annuelle en euros, ou null si le texte n'en contient pas une exploitable. */
 export function parseSalary(text: string | null): SalaryRange | null {
   if (!text) return null;
-  if (/\/\s*jour|par jour|\btjm\b|\/\s*j\b|per day|daily/i.test(text)) return null;
+  if (DAILY_UNIT.test(text)) return null;
 
-  const matches = [...text.matchAll(NUMBER)];
+  const monthly = MONTHLY_UNIT.test(text);
+  const cleaned = text.replace(MONTH_COUNTS, ' ');
+  const matches = [...cleaned.matchAll(NUMBER)];
   if (matches.length === 0) return null;
 
   const anyK = matches.some((m) => m[2]);
-  const monthly = /mois|month|mensuel/i.test(text);
   const values = matches.map((m) => {
     let v = Number(m[1].replace(/[   .]/g, '').replace(',', '.'));
     if (v < 1000 && anyK) v *= 1000;

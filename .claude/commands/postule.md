@@ -55,8 +55,9 @@ Pour chaque site connecté :
 
 Pour chaque fiche d'offre ouverte, remplis un objet `Offer` (voir `src/types.ts`) :
 - `url` : URL de la fiche. `siteLabel` : comme dans le Sheet, par exemple `LinkedIn (candidature simplifiée)`, `LinkedIn (site <Société>)`, `Welcome to the Jungle`, `HelloWork`.
+- `contract` : `"CDI"` si l'annonce dit CDI ou « permanent » ; sinon le texte exact du type de contrat (CDD, freelance, alternance…). Une annonce qui ne précise rien (« temps plein » seul) n'est pas un CDI.
 - `salaryText` : texte exact du salaire affiché, sinon `null`.
-- `salaryEstimate` : **seulement si aucun salaire n'est affiché**. Estime d'après l'intitulé, la séniorité, la stack, le type d'entreprise (ESN, cabinet, éditeur, startup) et le lieu. Journalise ton raisonnement.
+- `salaryEstimate` : à fournir **dès que le texte affiché n'est pas une fourchette annuelle ou mensuelle claire** (absent, « selon profil », « attractif », taux journalier…). Estime d'après l'intitulé, la séniorité, la stack, le type d'entreprise (ESN, cabinet, éditeur, startup) et le lieu. Journalise ton raisonnement. Sinon `null`.
 - `workMode` : `hybride` / `sur_site` / `teletravail` d'après l'annonce, `inconnu` si rien n'est dit.
 - `commuteMin` / `commuteSource` : `npx tsx src/cli/commute.ts get "<adresse>"`. Si l'adresse est inconnue du cache, estime le trajet en transports depuis `search.home` (lignes proches du domicile), enregistre-le avec `commute.ts set "<adresse>" <min> estime` et mets `commuteSource: "estime"`. Pour un télétravail complet, `null`.
 - `applyMode` : `plateforme` (bouton de candidature sur le site), `externe` (formulaire recruteur sans compte), `externe_compte` (création de compte exigée).
@@ -90,8 +91,9 @@ Parcours `ranked` dans l'ordre jusqu'à **`run.target` candidatures avec le stat
    - Champ obligatoire dont la réponse est `A_COMPLETER`, compte à créer (`externe_compte`), erreur bloquante, ou doute sérieux → statut **« À faire manuellement »**, sans envoyer.
    - **Mode test** : arrête-toi juste avant le clic d'envoi final, fais une capture et passe à la suite. Pas de Sheet.
    - Après l'envoi, vérifie la confirmation à l'écran (message ou page de succès). Sans confirmation, considère que ce n'est pas envoyé et passe en « À faire manuellement ».
+   - **Dès la confirmation**, avant le Sheet : `npx tsx src/cli/log.ts <runId> envoyee '{"url":"<url de l offre>"}'`. Ce journal sert de filet : `select.ts` ne reproposera jamais cette offre, même si l'écriture dans le Sheet échoue.
 5. **Sheet** (hors mode test) :
-   - Écris `application.json` (format `Application` de `src/sheet-row.ts`) : `sentAt` (ISO, maintenant, ou `null`), `status`, `shortTitle` (court, ex. `Dev Symfony`), `companyLabel` (ex. `Société (ville)`).
+   - Écris `application.json` (format `Application` de `src/sheet-row.ts`) : `offer` (l'objet `Offer` complet, tel que dans `offers.json`), `sentAt` (ISO, maintenant, ou `null`), `status`, `shortTitle` (court, ex. `Dev Symfony`), `companyLabel` (ex. `Société (ville)`).
    - `npx tsx src/cli/sheet-row.ts <dossier>/application.json --out <dossier>/ligne.tsv` indique la **ligne cible** (ex. `A8`).
    - Copie la TSV dans le presse-papiers (PowerShell) : `Set-Clipboard -Value (Get-Content -Raw -Encoding UTF8 '<dossier>/ligne.tsv')`.
    - Dans la fenêtre, ouvre https://docs.google.com/spreadsheets/d/<sheet.id>/edit#gid=0 (une fois, puis garde l'onglet). Va sur la cellule cible via la zone de nom, en haut à gauche, puis colle avec Ctrl+V.

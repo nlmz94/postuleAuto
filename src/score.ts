@@ -19,6 +19,7 @@ function poste(title: string): number {
   if (/back[\s-]?end/.test(t)) return 30;
   if (/\blead\b|referent|architecte?\b|architect/.test(t)) return 24;
   if (/full[\s-]?stack/.test(t)) return 18;
+  if (/\bphp\b|symfony|\bapi\b/.test(t)) return 30; // poste back-end sans le mot « back-end »
   return 8;
 }
 

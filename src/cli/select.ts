@@ -1,7 +1,8 @@
 // Usage : npx tsx src/cli/select.ts <offers.json> [--out ranked.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { loadConfig } from '../config.js';
-import { buildSeenIndex, fetchSheetCsv, parseSheetCsv } from '../dedup.js';
+import { addUrls, buildSeenIndex, fetchSheetCsv, parseSheetCsv } from '../dedup.js';
+import { loadSentUrls } from '../runlog.js';
 import { parseOffers } from '../offer-schema.js';
 import { rank } from '../select.js';
 
@@ -16,6 +17,7 @@ try {
   const offers = parseOffers(JSON.parse(readFileSync(input, 'utf8')));
   const cfg = loadConfig();
   const seen = buildSeenIndex(parseSheetCsv(await fetchSheetCsv()));
+  addUrls(seen, loadSentUrls()); // filet : candidatures journalisées même si absentes du Sheet
   const result = rank(offers, cfg, seen, new Date());
   writeFileSync(out, JSON.stringify(result, null, 2));
 

@@ -35,7 +35,9 @@ const mentions = (text: string) => TECH_TERMS.filter((t) => termRe(t).test(text)
 
 function sourceTexts(source: CvDataFile) {
   const { skills, ...rest } = source.base;
-  const strong = JSON.stringify(rest) + JSON.stringify(skills.filter((s) => !s.notion)) + JSON.stringify(source.variants);
+  // Les mots-clés de variantes servent au choix de la variante : ce ne sont pas des affirmations du CV.
+  const variantTexts = Object.values(source.variants).map(({ title, summary }) => ({ title, summary }));
+  const strong = JSON.stringify(rest) + JSON.stringify(skills.filter((s) => !s.notion)) + JSON.stringify(variantTexts);
   const notions = JSON.stringify(skills.filter((s) => s.notion));
   return { strong, notions, all: strong + notions };
 }
@@ -47,6 +49,28 @@ function yearsMention(source: CvDataFile): string | null {
   }
   return null;
 }
+
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/** « notions de Go », « bases en Go », « basic Go » : la notion est présentée comme telle. */
+function presentedAsNotion(text: string, term: string): boolean {
+  return new RegExp(`(notions?|bases?|basics?|familiar|initiation)[^.;]{0,40}${escapeRe(term)}`, 'i').test(text);
+}
+
+/** Chiffres d'expérience ou d'équipe : « 8 ans », « 10 développeurs », « 3 juniors ». */
+const QUANTITY = /(\d+)\s*\+?\s*(ans|annees|years?|personnes|people|developpeurs|developers|devs|juniors?|ingenieurs|engineers)\b/g;
+
+function quantities(text: string): { n: string; unit: string; raw: string }[] {
+  return [...fold(text).matchAll(QUANTITY)].map((m) => ({ n: m[1], unit: m[2], raw: m[0] }));
+}
+
+function quantityInSources(claim: { n: string; unit: string }, sources: string): boolean {
+  const stem = claim.unit.slice(0, 3); // ans/ann/yea/per/peo/dev/jun/ing/eng
+  return new RegExp(`(^|\\D)${claim.n}\\s*\\+?\\s*${stem}`).test(fold(sources));
+}
+
+const DEGREE = /\b(ingenieur|engineering degree|master|mba|doctorat|phd|bac\s*\+\s*\d|licence|bachelor|dut|bts|certifi\w*)\b/g;
+const degrees = (text: string) => [...new Set([...fold(text).matchAll(DEGREE)].map((m) => m[0]))];
 
 /** Problèmes empêchant d'utiliser cet override ; tableau vide = OK. */
 export function checkOverride(o: CvOverride, source: CvDataFile): string[] {
@@ -69,6 +93,18 @@ export function checkOverride(o: CvOverride, source: CvDataFile): string[] {
   if (o.summary) {
     for (const t of mentions(o.summary)) {
       if (!termRe(t).test(all)) problems.push(`Accroche : « ${t} » absent des CV sources`);
+      else if (termRe(t).test(notions) && !presentedAsNotion(o.summary, t)) {
+        problems.push(`Accroche : « ${t} » n'est qu'une notion ; écrire « notions de ${t} » ou le retirer`);
+      }
+    }
+  }
+  for (const [where, text] of [['Titre', o.title], ['Accroche', o.summary]] as const) {
+    if (!text) continue;
+    for (const claim of quantities(text)) {
+      if (!quantityInSources(claim, all)) problems.push(`${where} : « ${claim.raw} » absent des CV sources`);
+    }
+    for (const d of degrees(text)) {
+      if (!fold(all).includes(d)) problems.push(`${where} : diplôme « ${d} » absent des CV sources`);
     }
   }
   if (o.skillsOrder) {

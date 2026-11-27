@@ -85,7 +85,7 @@ export function canonicalUrl(url: string): string {
     return url.trim().toLowerCase();
   }
   if (u.hostname.includes('linkedin.')) {
-    const id = u.pathname.match(/\/jobs\/view\/(?:[^/]*?-)?(\d+)/)?.[1] ?? u.searchParams.get('currentJobId');
+    const id = u.pathname.match(/\/jobs\/view\/(?:[^/]*-)?(\d{6,})\/?$/)?.[1] ?? u.searchParams.get('currentJobId');
     if (id) return `linkedin:${id}`;
   }
   return `${u.protocol}//${u.host}${u.pathname}`.toLowerCase().replace(/\/+$/, '');
@@ -99,19 +99,39 @@ function basicNormalize(s: string): string {
     .replace(/\([^)]*\)/g, ' ');
 }
 
-const LEGAL_FORMS = /\b(sas|sasu|sa|sarl|eurl|inc|ltd|gmbh|llc)\b/g;
+// Formes juridiques et mots génériques qui varient d'un site à l'autre pour une même société.
+const COMPANY_NOISE =
+  /\b(sas|sasu|sa|sarl|eurl|inc|ltd|gmbh|llc|group|groupe|france|technologies|technology|tech|consulting|digital)\b/g;
 
 export function normalizeCompany(s: string): string {
-  return basicNormalize(s).replace(/[^a-z0-9]+/g, ' ').replace(LEGAL_FORMS, ' ').replace(/\s+/g, ' ').trim();
-}
-
-export function normalizeTitle(s: string): string {
   return basicNormalize(s)
-    .replace(/\b[hf]\s*\/\s*[hf]\b/g, ' ')
-    .replace(/\d+\s*-\s*\d+\s*k\s*(€|eur)?/g, ' ')
+    .replace(/\b([a-z])\.(?=[a-z]\.)/g, '$1') // S.A.S. → SAS.
     .replace(/[^a-z0-9]+/g, ' ')
+    .replace(COMPANY_NOISE, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// Mentions qui décorent un intitulé sans changer le poste.
+const TITLE_NOISE =
+  /\b(cdi|cdd|hybride|hybrid|teletravail|remote|full remote|paris|ile de france|idf|[hfmxd](\s*\/\s*[hfmxd])+)\b/g;
+
+/** Intitulé normalisé, mots triés : l'ordre des mots ne compte pas. */
+export function normalizeTitle(s: string): string {
+  const words = basicNormalize(s)
+    .replace(/[·•.]\s*(se|euse|e|ice|trice)\b/g, '') // écriture inclusive : développeur·se
+    .replace(/\d+\s*-\s*\d+\s*k\s*(€|eur)?/g, ' ')
+    .replace(TITLE_NOISE, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  return [...new Set(words)].sort().join(' ');
+}
+
+/** Ajoute des URLs déjà candidatées (journal) à l'index. */
+export function addUrls(idx: SeenIndex, urls: string[]): void {
+  for (const u of urls) idx.urls.add(canonicalUrl(u));
 }
 
 export interface SeenIndex {

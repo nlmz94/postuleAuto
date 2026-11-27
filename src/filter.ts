@@ -18,13 +18,23 @@ export type Verdict =
   | { status: 'a_verifier'; reason: 'trajet_limite' }
   | { status: 'exclu'; reason: ExclusionReason };
 
+const OTHER_CONTRACTS =
+  /\bcdd\b|freelance|ind[ée]pendant|int[ée]rim|alternance|apprentissage|\bstage\b|internship|temporary|fixed[- ]term|contract to hire/;
+
+/** CDI explicite (ou « permanent »), sans mention d'un autre type de contrat. */
+export function isCdi(contract: string): boolean {
+  const c = contract.toLowerCase();
+  if (OTHER_CONTRACTS.test(c)) return false;
+  return /\bcdi\b|permanent/.test(c);
+}
+
 const eligible: Verdict = { status: 'eligible' };
 const toVerify: Verdict = { status: 'a_verifier', reason: 'trajet_limite' };
 const exclu = (reason: ExclusionReason): Verdict => ({ status: 'exclu', reason });
 
 /** Règles dures de la spec, dans l'ordre : la première qui échoue l'emporte. */
 export function evaluate(o: Offer, cfg: Config, seen: SeenIndex): Verdict {
-  if (o.contract.trim().toUpperCase() !== 'CDI') return exclu('contrat');
+  if (!isCdi(o.contract)) return exclu('contrat');
   if (isSeen(o, seen)) return exclu('deja_dans_sheet');
 
   const minSalary = salaryForMinimum(o);
