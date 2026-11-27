@@ -1,0 +1,32 @@
+// Usage : npx tsx src/cli/select.ts <offers.json> [--out ranked.json]
+import { readFileSync, writeFileSync } from 'node:fs';
+import { loadConfig } from '../config.js';
+import { buildSeenIndex, fetchSheetCsv, parseSheetCsv } from '../dedup.js';
+import { parseOffers } from '../offer-schema.js';
+import { rank } from '../select.js';
+
+const [input, flag, outArg] = process.argv.slice(2);
+if (!input || input === '--help') {
+  console.log('Usage : npx tsx src/cli/select.ts <offers.json> [--out ranked.json]');
+  process.exit(input ? 0 : 1);
+}
+const out = flag === '--out' && outArg ? outArg : input.replace(/\.json$/, '') + '.ranked.json';
+
+try {
+  const offers = parseOffers(JSON.parse(readFileSync(input, 'utf8')));
+  const cfg = loadConfig();
+  const seen = buildSeenIndex(parseSheetCsv(await fetchSheetCsv()));
+  const result = rank(offers, cfg, seen, new Date());
+  writeFileSync(out, JSON.stringify(result, null, 2));
+
+  const byReason: Record<string, number> = {};
+  for (const e of result.excluded) byReason[e.reason] = (byReason[e.reason] ?? 0) + 1;
+  console.log(`Offres lues : ${offers.length}`);
+  console.log(`Éligibles : ${result.ranked.length} (dont ${result.ranked.filter((o) => o.needsCommuteCheck).length} trajet à vérifier)`);
+  console.log(`Exclues : ${result.excluded.length} ${JSON.stringify(byReason)}`);
+  if (result.shortfall > 0) console.log(`Manque : ${result.shortfall} offre(s) pour atteindre ${cfg.run.target}`);
+  console.log(`→ ${out}`);
+} catch (e) {
+  console.error((e as Error).message);
+  process.exit(1);
+}
