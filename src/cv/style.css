@@ -1,0 +1,30 @@
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --navy: #1f4e79; --grey: #6b6b6b; --rule: #c9c9c9; }
+body { font-family: 'Lato', 'Segoe UI', sans-serif; color: #222; font-size: 9.3pt; line-height: 1.33; }
+.page { width: 210mm; padding: 13mm 15mm 8mm 15mm; }
+header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 3.5mm; border-bottom: 2.2pt solid var(--navy); }
+h1 { font-size: 26pt; font-weight: 700; line-height: 1.1; color: #111; }
+.title { font-size: 13pt; color: var(--navy); font-weight: 700; margin-top: 2mm; }
+.contact { color: var(--grey); font-size: 8.6pt; margin-top: 2mm; }
+.photo { width: 31mm; height: 31mm; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.summary { text-align: justify; margin: 4mm 0 3mm; }
+h2 { font-size: 8.2pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--navy); font-weight: 700; border-bottom: 0.6pt solid var(--rule); padding-bottom: 1mm; margin: 4mm 0 2mm; }
+table.skills { border-collapse: collapse; width: 100%; }
+table.skills td { vertical-align: top; padding: 0.55mm 0; }
+table.skills td.label { width: 29mm; font-weight: 700; }
+table.skills tr.notion td { color: var(--grey); }
+.job-head, .group-head, .edu { display: flex; justify-content: space-between; align-items: baseline; }
+.job-head .who { color: var(--navy); font-weight: 700; font-size: 11pt; }
+.dates { color: var(--grey); font-size: 8.6pt; white-space: nowrap; }
+.context { color: var(--grey); font-size: 8.6pt; }
+.intro { color: #555; margin: 1.2mm 0 1.6mm; }
+.group-head { font-weight: 700; margin-top: 1.4mm; }
+.group-head .dates { color: #444; font-weight: 700; }
+ul { list-style: none; margin: 0.6mm 0 1mm; }
+li { position: relative; padding-left: 4mm; margin: 0.5mm 0; text-align: justify; }
+li::before { content: '•'; position: absolute; left: 0.6mm; color: var(--navy); font-weight: 700; }
+.job + .job { margin-top: 3mm; }
+.edu { margin: 0.6mm 0; }
+.edu .school { color: var(--grey); }
+.langs { margin-top: 1.6mm; }
