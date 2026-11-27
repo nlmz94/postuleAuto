@@ -5,7 +5,7 @@ import { buildSeenIndex } from '../src/dedup.js';
 import { makeOffer } from './helpers.js';
 import type { Offer } from '../src/types.js';
 
-const cfg = loadConfig();
+const cfg = loadConfig('config', null);
 const empty = buildSeenIndex([]);
 const ev = (o: Partial<Offer>) => evaluate(makeOffer(o), cfg, empty);
 const excluded = (reason: string) => ({ status: 'exclu', reason });
@@ -30,7 +30,7 @@ describe('evaluate', () => {
 
   it('déjà dans le Sheet', () => {
     const seen = buildSeenIndex([
-      { "Lien de l'offre": makeOffer().url, 'Nom de la société': '', 'Poste proposé': '' } as never,
+      { cells: [], values: { url: makeOffer().url } },
     ]);
     expect(evaluate(makeOffer(), cfg, seen)).toEqual(excluded('deja_dans_sheet'));
   });

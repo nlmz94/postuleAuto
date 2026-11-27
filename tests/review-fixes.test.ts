@@ -12,7 +12,7 @@ import { loadCvData } from '../src/cv/data.js';
 import { checkOverride, type CvOverride } from '../src/cv/tailor.js';
 import { makeOffer } from './helpers.js';
 
-const cfg = loadConfig();
+const cfg = loadConfig('config', null);
 const seen = buildSeenIndex([]);
 
 describe('salaire : mois de bonus et périodes', () => {

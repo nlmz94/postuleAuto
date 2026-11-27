@@ -1,0 +1,42 @@
+# Barème du classement des offres éligibles (select.ts). Total sur 100 environ.
+# Les motifs sont des expressions régulières appliquées au texte en minuscules et sans accents.
+
+scoring:
+  poste:                # intitulé de l'offre : le premier motif qui correspond donne les points
+    default: 8
+    rules:
+      - { pattern: 'back[\s-]?end', points: 30 }
+      - { pattern: '\blead\b|referent|architecte?\b|architect', points: 24 }
+      - { pattern: 'full[\s-]?stack', points: 18 }
+      - { pattern: '\bphp\b|symfony|\bapi\b', points: 30 }   # poste back-end sans le mot « back-end »
+
+  stack:                # intitulé + description : meilleur motif de chaque groupe, groupes additionnés, plafonné à max
+    max: 25
+    rules:
+      - { group: langage, pattern: '\bphp\b|symfony', points: 17 }
+      - { group: langage, pattern: '\bnode|typescript|nestjs', points: 10 }
+      - { group: front, pattern: '\bvue|nuxt', points: 4 }
+      - { group: devops, pattern: 'docker|kubernetes|\bk8s\b|\bgcp\b', points: 4 }
+
+  salaire:              # milieu de fourchette (ou estimation décotée de 10 %)
+    unknown: 6          # aucun salaire
+    atTarget: 12        # points à salary.target (linéaire depuis 0 à salary.min)
+    max: 20             # plafond au-dessus de la cible…
+    stepAboveTarget: 2500   # …à raison d'un point par tranche de ce montant
+
+  mode:                 # mode de travail + proximité (moins le trajet est long, plus de points)
+    teletravail: 10     # télétravail complet (trajet ignoré)
+    hybride: 7
+    inconnu: 7
+    sur_site: 4
+    proximity: 8        # points à trajet nul, 0 à commute.max
+    max: 15
+
+  fraicheur:            # ancienneté de l'annonce
+    unknown: 4
+    steps:              # première tranche dont maxDays couvre l'âge
+      - { maxDays: 2, points: 10 }
+      - { maxDays: 7, points: 7 }
+      - { maxDays: 14, points: 4 }
+      - { maxDays: 30, points: 2 }
+    older: 0

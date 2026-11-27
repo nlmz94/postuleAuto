@@ -1,0 +1,47 @@
+# Critères de sélection des offres : une offre qui en enfreint un est exclue (select.ts).
+# Toute clé peut être surchargée dans perso/config.yaml.
+
+contract:
+  label: CDI                       # type de contrat recherché : écrit dans le Sheet et cité dans la procédure
+  # Motifs (expressions régulières) cherchés dans le contrat de l'annonce, en minuscules et sans accents.
+  accept:                          # au moins un doit correspondre…
+    - '\bcdi\b'
+    - 'permanent'
+    - 'duree indeterminee'
+  reject:                          # …et aucun de ceux-ci
+    - '\bcdd\b'
+    - 'freelance'
+    - 'independant'
+    - 'interim'
+    - 'alternance'
+    - 'apprentissage'
+    - '\bstage\b'
+    - 'internship'
+    - 'temporary'
+    - 'fixed[- ]term'
+    - 'contract to hire'
+
+salary:
+  min: 45000            # borne haute de la fourchette (ou estimation) doit atteindre ce montant
+  target: 50000         # salaire visé : base du score et de la règle de présence
+  estimateMargin: 5000  # marge retirée d'un salaire estimé pour les exceptions sur site / télétravail
+
+commute:
+  max: 50               # minutes en transports, porte à porte
+  verifyFrom: 40        # une estimation dans [verifyFrom, verifyTo] est vérifiée sur Google Maps
+  verifyTo: 60
+
+onsite:                 # 100 % sur site accepté seulement si…
+  minSalary: 60000      # …milieu de fourchette ≥
+  maxCommute: 30        # …et trajet ≤
+
+remote:                 # 100 % télétravail accepté seulement si…
+  minSalary: 65000      # …milieu de fourchette ≥
+
+experience:
+  maxRequired: 6        # une annonce qui exige plus d'années d'expérience est exclue
+
+presence:               # préférence (score), pas une exclusion
+  comfortableDays: 3          # jusqu'à N jours au bureau par semaine : aucune pénalité
+  premiumPerExtraDay: 5000    # chaque jour en plus doit être payé autant au-dessus de salary.target…
+  pointsPerDay: 4             # …sinon ce nombre de points perdus par jour non compensé (×0,5 à ×1,5 selon le trajet)

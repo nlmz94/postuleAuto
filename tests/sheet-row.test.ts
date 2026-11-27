@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { toSheetRow, toTsv, verifyRow, type Application } from '../src/sheet-row.js';
-import { SHEET_COLUMNS, type SheetRow } from '../src/dedup.js';
+import { toSheetRowObject } from '../src/dedup.js';
+import { loadConfig } from '../src/config.js';
+
+const cfg = loadConfig('config', null);
 import { makeOffer } from './helpers.js';
 
 const app = (over: Partial<Application> = {}, offer = {}): Application => ({
@@ -14,7 +17,7 @@ const app = (over: Partial<Application> = {}, offer = {}): Application => ({
 
 describe('toSheetRow', () => {
   it('remplit les 15 colonnes dans l’ordre du Sheet', () => {
-    const r = toSheetRow(app());
+    const r = toSheetRow(app(), cfg);
     expect(r).toHaveLength(15);
     expect(r[0]).toBe('24/11/2026');
     expect(r[1]).toBe('27/11/2026');
@@ -29,39 +32,39 @@ describe('toSheetRow', () => {
     expect(r[14]).toBe('45-55 k€');
   });
   it('à faire manuellement : pas de date d’envoi', () => {
-    expect(toSheetRow(app({ status: 'À faire manuellement', sentAt: null }))[1]).toBe('');
+    expect(toSheetRow(app({ status: 'À faire manuellement', sentAt: null }), cfg)[1]).toBe('');
   });
   it('salaire estimé', () => {
-    expect(toSheetRow(app({}, { salaryText: null, salaryEstimate: 52000 }))[14]).toBe('Non indiqué (estimé ~52 k€)');
-    expect(toSheetRow(app({}, { salaryText: 'Selon profil', salaryEstimate: 52400 }))[14]).toBe('Non indiqué (estimé ~52 k€)');
+    expect(toSheetRow(app({}, { salaryText: null, salaryEstimate: 52000 }), cfg)[14]).toBe('Non indiqué (estimé ~52 k€)');
+    expect(toSheetRow(app({}, { salaryText: 'Selon profil', salaryEstimate: 52400 }), cfg)[14]).toBe('Non indiqué (estimé ~52 k€)');
   });
   it('date de parution inconnue', () => {
-    expect(toSheetRow(app({}, { postedAt: null }))[0]).toBe('');
+    expect(toSheetRow(app({}, { postedAt: null }), cfg)[0]).toBe('');
   });
 });
 
 describe('toTsv', () => {
   it('neutralise tabulations et sauts de ligne', () => {
-    const tsv = toTsv(toSheetRow(app({}, { title: 'Dev\tback\nend' })));
+    const tsv = toTsv(toSheetRow(app({}, { title: 'Dev\tback\nend' }), cfg));
     expect(tsv.split('\t')).toHaveLength(15);
     expect(tsv).not.toContain('\n');
   });
 });
 
 describe('verifyRow', () => {
-  const row = (cells: string[]) => Object.fromEntries(SHEET_COLUMNS.map((c, i) => [c, cells[i] ?? ''])) as SheetRow;
+  const row = (cells: string[]) => toSheetRowObject(cells, cfg.sheet.columns);
   const url = 'https://www.welcometothejungle.com/fr/companies/acme/jobs/dev-back';
   it('ok si la ligne est présente et alignée', () => {
-    expect(verifyRow([row(toSheetRow(app()))], url).ok).toBe(true);
+    expect(verifyRow([row(toSheetRow(app(), cfg))], url, cfg).ok).toBe(true);
   });
   it('absente', () => {
-    const v = verifyRow([], url);
+    const v = verifyRow([], url, cfg);
     expect(v.ok).toBe(false);
     expect(v.problem).toBeTruthy();
   });
   it('décalée', () => {
-    const shifted = ['', ...toSheetRow(app())].slice(0, 15);
-    const v = verifyRow([row(shifted)], url);
+    const shifted = ['', ...toSheetRow(app(), cfg)].slice(0, 15);
+    const v = verifyRow([row(shifted)], url, cfg);
     expect(v.ok).toBe(false);
     expect(v.problem).toMatch(/décal/);
   });

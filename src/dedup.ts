@@ -1,25 +1,25 @@
+import type { SheetValue } from './config.js';
 import type { Offer } from './types.js';
 
-export const SHEET_COLUMNS = [
-  "Date de parution de l'offre",
-  "Date d'envoi de la candidature",
-  "Site de l'annonce",
-  'Poste proposé',
-  'Type de contrat (CDD / CDI)',
-  'Nom de la société',
-  'Réponse (oui / non)',
-  'Date entretien 1',
-  'Date entretien 2',
-  'Date entretien 3',
-  'Date de relance et moyen (mail, téléphone)',
-  "Lien de l'offre",
-  'Intitulé résumé',
-  'Statut',
-  'Salaire affiché',
-] as const;
+/** Colonne du Sheet (config/sheet.yaml) : en-tête et donnée écrite, absente pour une colonne remplie à la main. */
+export interface SheetColumn {
+  header: string;
+  value?: SheetValue;
+}
 
-export type SheetColumn = (typeof SHEET_COLUMNS)[number];
-export type SheetRow = Record<SheetColumn, string>;
+/** Ligne du Sheet : cellules brutes et valeurs des colonnes repérées par leur `value`. */
+export interface SheetRow {
+  cells: string[];
+  values: Partial<Record<SheetValue, string>>;
+}
+
+export function toSheetRowObject(cells: string[], columns: SheetColumn[]): SheetRow {
+  const values: SheetRow['values'] = {};
+  columns.forEach((c, i) => {
+    if (c.value) values[c.value] = cells[i] ?? '';
+  });
+  return { cells, values };
+}
 
 /** Parser CSV RFC 4180 : guillemets, "" échappés, sauts de ligne dans les champs. */
 export function parseCsv(csv: string): string[][] {
@@ -61,11 +61,9 @@ export function parseCsv(csv: string): string[][] {
 }
 
 /** Lignes du Sheet (en-tête exclu), lignes entièrement vides ignorées. */
-export function parseSheetCsv(csv: string): SheetRow[] {
+export function parseSheetCsv(csv: string, columns: SheetColumn[]): SheetRow[] {
   const [, ...data] = parseCsv(csv.replace(/^\uFEFF/, ''));
-  return data
-    .filter((r) => r.some((v) => v.trim() !== ''))
-    .map((r) => Object.fromEntries(SHEET_COLUMNS.map((col, i) => [col, r[i] ?? ''])) as SheetRow);
+  return data.filter((r) => r.some((v) => v.trim() !== '')).map((r) => toSheetRowObject(r, columns));
 }
 
 /** Export CSV du Sheet de suivi ; l'URL vient de `sheetCsvUrl(loadConfig())`. */
@@ -110,21 +108,24 @@ export function normalizeCompany(s: string): string {
     .trim();
 }
 
-// Mentions qui décorent un intitulé sans changer le poste.
-const TITLE_NOISE =
-  /\b(cdi|cdd|hybride|hybrid|teletravail|remote|full remote|paris|ile de france|idf|[hfmxd](\s*\/\s*[hfmxd])+)\b/g;
+// Mentions qui décorent un intitulé sans changer le poste. Les lieux viennent de search.titleNoise.
+const TITLE_NOISE = /\b(cdi|cdd|hybride|hybrid|teletravail|remote|full remote|[hfmxd](\s*\/\s*[hfmxd])+)\b/g;
 
-/** Intitulé normalisé, mots triés : l'ordre des mots ne compte pas. */
-export function normalizeTitle(s: string): string {
-  const words = basicNormalize(s)
-    .replace(/[·•.]\s*(se|euse|e|ice|trice)\b/g, '') // écriture inclusive : développeur·se
-    .replace(/\d+\s*-\s*\d+\s*k\s*(€|eur)?/g, ' ')
-    .replace(TITLE_NOISE, ' ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  return [...new Set(words)].sort().join(' ');
+const words = (s: string) => s.replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** Intitulé normalisé, mots triés : l'ordre des mots ne compte pas. `extraNoise` : mots propres à la recherche (lieux…). */
+export function normalizeTitle(s: string, extraNoise: string[] = []): string {
+  let t = ` ${words(
+    basicNormalize(s)
+      .replace(/[·•.]\s*(se|euse|e|ice|trice)\b/g, '') // écriture inclusive : développeur·se
+      .replace(/\d+\s*-\s*\d+\s*k\s*(€|eur)?/g, ' ')
+      .replace(TITLE_NOISE, ' '),
+  )} `;
+  // Après normalisation, « Île-de-France » et « ile de france » sont identiques.
+  for (const n of extraNoise.map((w) => words(basicNormalize(w))).filter(Boolean)) {
+    while (t.includes(` ${n} `)) t = t.replace(` ${n} `, ' ');
+  }
+  return [...new Set(t.split(/\s+/).filter(Boolean))].sort().join(' ');
 }
 
 /** Ajoute des URLs déjà candidatées (journal) à l'index. */
@@ -135,22 +136,26 @@ export function addUrls(idx: SeenIndex, urls: string[]): void {
 export interface SeenIndex {
   urls: Set<string>;
   keys: Set<string>;
+  titleNoise: string[];
 }
 
-const key = (company: string, title: string) => `${normalizeCompany(company)}|${normalizeTitle(title)}`;
+/** Clé société + intitulé, insensible aux variantes d'écriture entre sites. */
+export const offerKey = (company: string, title: string, titleNoise: string[] = []) =>
+  `${normalizeCompany(company)}|${normalizeTitle(title, titleNoise)}`;
 
-export function buildSeenIndex(rows: SheetRow[]): SeenIndex {
-  const idx: SeenIndex = { urls: new Set(), keys: new Set() };
-  for (const r of rows) {
-    const link = r["Lien de l'offre"].trim();
+/** Index des offres déjà dans le Sheet : par URL (colonne url) et par société + intitulé (colonnes company, title). */
+export function buildSeenIndex(rows: SheetRow[], titleNoise: string[] = []): SeenIndex {
+  const idx: SeenIndex = { urls: new Set(), keys: new Set(), titleNoise };
+  for (const { values } of rows) {
+    const link = (values.url ?? '').trim();
     if (link) idx.urls.add(canonicalUrl(link));
-    if (r['Nom de la société'].trim() && r['Poste proposé'].trim()) {
-      idx.keys.add(key(r['Nom de la société'], r['Poste proposé']));
-    }
+    const company = (values.company ?? '').trim();
+    const title = (values.title ?? '').trim();
+    if (company && title) idx.keys.add(offerKey(company, title, titleNoise));
   }
   return idx;
 }
 
 export function isSeen(o: Offer, idx: SeenIndex): boolean {
-  return idx.urls.has(canonicalUrl(o.url)) || idx.keys.has(key(o.company, o.title));
+  return idx.urls.has(canonicalUrl(o.url)) || idx.keys.has(offerKey(o.company, o.title, idx.titleNoise));
 }

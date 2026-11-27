@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const OfferSchema = z.object({
   url: z.string().min(1),
-  site: z.enum(['linkedin', 'hellowork', 'wttj', 'welovedevs', 'visiometiers']),
+  site: z.string().min(1), // clé de config/sites.yaml, contrôlée par select.ts
   siteLabel: z.string(),
   title: z.string().min(1),
   company: z.string().min(1),

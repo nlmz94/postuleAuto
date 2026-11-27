@@ -6,7 +6,7 @@ import { deepMerge, loadConfig, sheetCsvUrl } from '../src/config.js';
 
 describe('loadConfig', () => {
   it('lit les seuils de config.yaml', () => {
-    const cfg = loadConfig();
+    const cfg = loadConfig('config', null);
     expect(cfg.salary.min).toBe(45000);
     expect(cfg.onsite.maxCommute).toBe(30);
     expect(cfg.remote.minSalary).toBe(65000);
@@ -26,21 +26,22 @@ describe('config personnelle (perso/config.yaml)', () => {
   };
 
   it('surcharge seulement les clés données', () => {
-    const cfg = loadConfig('config.yaml', local('search:\n  home: "3 rue Test, Lyon"\nsheet:\n  id: abc\n'));
+    const cfg = loadConfig('config', local('search:\n  home: "3 rue Test, Lyon"\nsheet:\n  id: abc\n'));
     expect(cfg.search.home).toBe('3 rue Test, Lyon');
-    expect(cfg.search.keywords.fr.length).toBeGreaterThan(0); // conservé depuis config.yaml
-    expect(cfg.sheet).toEqual({ id: 'abc', gid: '0' });
+    expect(cfg.search.keywords.fr.length).toBeGreaterThan(0); // conservé depuis config/
+    expect(cfg.sheet).toMatchObject({ id: 'abc', gid: '0' });
+    expect(cfg.sheet.columns).toHaveLength(15); // colonnes conservées
     expect(cfg.salary.min).toBe(45000);
   });
 
   it('fichier absent : valeurs publiques, Sheet non renseigné', () => {
-    const cfg = loadConfig('config.yaml', join(tmpdir(), 'absent-xyz.yaml'));
+    const cfg = loadConfig('config', join(tmpdir(), 'absent-xyz.yaml'));
     expect(cfg.search.home).toBe('A_COMPLETER');
     expect(() => sheetCsvUrl(cfg)).toThrow(/sheet\.id manquant/);
   });
 
   it('URL d’export du Sheet', () => {
-    const cfg = loadConfig('config.yaml', local('sheet:\n  id: XYZ\n  gid: "12"\n'));
+    const cfg = loadConfig('config', local('sheet:\n  id: XYZ\n  gid: "12"\n'));
     expect(sheetCsvUrl(cfg)).toBe('https://docs.google.com/spreadsheets/d/XYZ/export?format=csv&gid=12');
   });
 

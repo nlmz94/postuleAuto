@@ -11,7 +11,8 @@ if (!file || file === '--help') {
   console.log('Usage : npx tsx src/cli/sheet-row.ts <application.json> [--out ligne.tsv]');
   process.exit(file ? 0 : 1);
 }
-const tsv = toTsv(toSheetRow(JSON.parse(readFileSync(file, 'utf8'))));
+const cfg = loadConfig();
+const tsv = toTsv(toSheetRow(JSON.parse(readFileSync(file, 'utf8')), cfg));
 if (flag === '--out' && out) writeFileSync(out, tsv, 'utf8');
-console.log(`Ligne cible : A${nextEmptyRow(await fetchSheetCsv(sheetCsvUrl(loadConfig())))}`);
+console.log(`Ligne cible : A${nextEmptyRow(await fetchSheetCsv(sheetCsvUrl(cfg)))}`);
 console.log(tsv);

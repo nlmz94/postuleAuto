@@ -1,0 +1,31 @@
+# Google Sheet de suivi des candidatures.
+
+sheet:
+  id: "A_COMPLETER"     # identifiant (dans l'URL : /spreadsheets/d/<id>/edit) : à renseigner dans perso/config.yaml
+  gid: "0"              # onglet (#gid=… dans l'URL)
+  dateFormat: DD/MM/YYYY    # DD/MM/YYYY, MM/DD/YYYY ou YYYY-MM-DD
+  statuses:
+    sent: Envoyée
+    manual: À faire manuellement
+  # Colonnes, dans l'ordre du Sheet. value = donnée écrite ; sans value, la colonne est laissée vide (remplie à la main).
+  # Valeurs possibles : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary.
+  # Le Sheet doit contenir une colonne url (sert à repérer les offres déjà postulées et à vérifier l'écriture).
+  columns:
+    - { header: "Date de parution de l'offre", value: postedAt }
+    - { header: "Date d'envoi de la candidature", value: sentAt }
+    - { header: "Site de l'annonce", value: siteLabel }
+    - { header: "Poste proposé", value: title }
+    - { header: "Type de contrat (CDD / CDI)", value: contract }
+    - { header: "Nom de la société", value: company }
+    - { header: "Réponse (oui / non)" }
+    - { header: "Date entretien 1" }
+    - { header: "Date entretien 2" }
+    - { header: "Date entretien 3" }
+    - { header: "Date de relance et moyen (mail, téléphone)" }
+    - { header: "Lien de l'offre", value: url }
+    - { header: "Intitulé résumé", value: shortTitle }
+    - { header: "Statut", value: status }
+    - { header: "Salaire affiché", value: salary }
+  salaryLabels:
+    unknown: Non indiqué
+    estimated: "Non indiqué (estimé ~{k} k€)"

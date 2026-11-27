@@ -1,0 +1,28 @@
+# Recherche d'offres et déroulé d'un lancement.
+
+search:
+  home: "A_COMPLETER"          # adresse du domicile, point de départ des trajets : à renseigner dans perso/config.yaml
+  region: "Île-de-France"      # zone de recherche passée aux sites
+  fullRemotePass: true         # passe supplémentaire « télétravail complet », pays entier
+  keywords:                    # recherches lancées sur chaque site, dans cet ordre
+    fr:
+      - développeur back-end PHP Symfony
+      - développeur back-end
+      - développeur full stack PHP
+      - référent technique développeur
+      - lead développeur
+    en:
+      - backend developer PHP Symfony
+      - senior backend engineer
+      - tech lead developer
+  # Mots ignorés quand on compare deux intitulés (même offre publiée sur plusieurs sites).
+  titleNoise: [paris, ile de france, idf]
+
+run:
+  target: 20            # candidatures envoyées par lancement réel
+  testTarget: 3         # offres traitées en mode test
+  offersPerTarget: 3    # offres à collecter par candidature visée (3 × target)
+
+pacing:
+  actionMs: [2000, 7000]            # pause aléatoire entre deux actions de navigation
+  betweenApplicationsS: [45, 120]   # pause aléatoire entre deux candidatures

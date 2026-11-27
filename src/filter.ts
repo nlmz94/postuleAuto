@@ -2,6 +2,7 @@ import type { Config } from './config.js';
 import { isSeen, type SeenIndex } from './dedup.js';
 import { parseExperienceMin } from './experience.js';
 import { salaryForException, salaryForMinimum } from './salary.js';
+import { fold, re } from './text.js';
 import type { Offer } from './types.js';
 
 export type ExclusionReason =
@@ -20,14 +21,11 @@ export type Verdict =
   | { status: 'a_verifier'; reason: 'trajet_limite' }
   | { status: 'exclu'; reason: ExclusionReason };
 
-const OTHER_CONTRACTS =
-  /\bcdd\b|freelance|ind[ée]pendant|int[ée]rim|alternance|apprentissage|\bstage\b|internship|temporary|fixed[- ]term|contract to hire/;
-
-/** CDI explicite (ou « permanent »), sans mention d'un autre type de contrat. */
-export function isCdi(contract: string): boolean {
-  const c = contract.toLowerCase();
-  if (OTHER_CONTRACTS.test(c)) return false;
-  return /\bcdi\b|permanent|dur[ée]e ind[ée]termin[ée]e/.test(c);
+/** Contrat accepté : au moins un motif `contract.accept`, aucun motif `contract.reject` (texte replié). */
+export function contractAccepted(contract: string, rules: Config['contract']): boolean {
+  const c = fold(contract);
+  if (rules.reject.some((p) => re(p).test(c))) return false;
+  return rules.accept.some((p) => re(p).test(c));
 }
 
 /** Expérience exigée : champ de l'offre s'il est renseigné, sinon lue dans la description. */
@@ -41,7 +39,7 @@ const exclu = (reason: ExclusionReason): Verdict => ({ status: 'exclu', reason }
 
 /** Règles dures de la spec, dans l'ordre : la première qui échoue l'emporte. */
 export function evaluate(o: Offer, cfg: Config, seen: SeenIndex): Verdict {
-  if (!isCdi(o.contract)) return exclu('contrat');
+  if (!contractAccepted(o.contract, cfg.contract)) return exclu('contrat');
   if (isSeen(o, seen)) return exclu('deja_dans_sheet');
 
   const years = requiredExperience(o);

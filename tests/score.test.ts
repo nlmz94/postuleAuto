@@ -3,7 +3,7 @@ import { score } from '../src/score.js';
 import { loadConfig } from '../src/config.js';
 import { makeOffer } from './helpers.js';
 
-const cfg = loadConfig();
+const cfg = loadConfig('config', null);
 const today = new Date('2026-11-27T10:00:00');
 
 describe('score', () => {

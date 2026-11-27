@@ -1,33 +1,115 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { persoDir } from './cv/paths.js';
 
 const range = z.tuple([z.number(), z.number()]);
-const site = z.enum(['linkedin', 'hellowork', 'wttj', 'welovedevs', 'visiometiers']);
+const regex = z.string().refine(
+  (p) => {
+    try {
+      new RegExp(p);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { message: 'expression régulière invalide' },
+);
+const points = z.number();
+
+const SiteSchema = z.object({
+  name: z.string().min(1),
+  enabled: z.boolean().default(true),
+  secondary: z.boolean().default(false),
+  cap: z.number().int().nonnegative(),
+  home: z.string().url(),
+  search: z.string().nullable().default(null),
+  label: z.string().min(1),
+  labelExternal: z.string().optional(),
+  notes: z.array(z.string()).default([]),
+});
+
+export const SHEET_VALUES = [
+  'postedAt',
+  'sentAt',
+  'siteLabel',
+  'title',
+  'contract',
+  'company',
+  'url',
+  'shortTitle',
+  'status',
+  'salary',
+] as const;
+export type SheetValue = (typeof SHEET_VALUES)[number];
+
+const SheetSchema = z
+  .object({
+    id: z.string(),
+    gid: z.coerce.string().default('0'),
+    dateFormat: z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']).default('DD/MM/YYYY'),
+    statuses: z.object({ sent: z.string(), manual: z.string() }),
+    columns: z.array(z.object({ header: z.string(), value: z.enum(SHEET_VALUES).optional() })).min(1),
+    salaryLabels: z.object({ unknown: z.string(), estimated: z.string() }),
+  })
+  .refine((s) => s.columns.some((c) => c.value === 'url'), { message: 'une colonne doit avoir value: url' })
+  .refine((s) => new Set(s.columns.filter((c) => c.value).map((c) => c.value)).size === s.columns.filter((c) => c.value).length, {
+    message: 'une même value apparaît dans deux colonnes',
+  });
 
 export const ConfigSchema = z.object({
+  contract: z.object({ label: z.string(), accept: z.array(regex).min(1), reject: z.array(regex) }),
   salary: z.object({ min: z.number(), target: z.number(), estimateMargin: z.number() }),
-  commute: z.object({ max: z.number(), verifyFrom: z.number(), verifyTo: z.number() }),
+  commute: z.object({ max: z.number().positive(), verifyFrom: z.number(), verifyTo: z.number() }),
   onsite: z.object({ minSalary: z.number(), maxCommute: z.number() }),
   remote: z.object({ minSalary: z.number() }),
-  experience: z.object({ maxRequired: z.number().int().positive() }).default({ maxRequired: 6 }),
-  presence: z
-    .object({ comfortableDays: z.number().int().min(0).max(5), premiumPerExtraDay: z.number().positive() })
-    .default({ comfortableDays: 3, premiumPerExtraDay: 5000 }),
-  run: z.object({ target: z.number().int().positive(), perSiteCap: z.record(site, z.number().int()) }),
-  pacing: z.object({ actionMs: range, betweenApplicationsS: range }),
+  experience: z.object({ maxRequired: z.number().int().positive() }),
+  presence: z.object({
+    comfortableDays: z.number().int().min(0).max(5),
+    premiumPerExtraDay: z.number().positive(),
+    pointsPerDay: z.number().nonnegative(),
+  }),
   search: z.object({
     home: z.string(),
+    region: z.string(),
+    fullRemotePass: z.boolean(),
     keywords: z.object({ fr: z.array(z.string()), en: z.array(z.string()) }),
+    titleNoise: z.array(z.string()).default([]),
   }),
-  sheet: z
-    .object({ id: z.string(), gid: z.coerce.string().default('0') })
-    .default({ id: 'A_COMPLETER', gid: '0' }),
+  run: z.object({
+    target: z.number().int().positive(),
+    testTarget: z.number().int().positive(),
+    offersPerTarget: z.number().positive(),
+  }),
+  pacing: z.object({ actionMs: range, betweenApplicationsS: range }),
+  sites: z.record(z.string().regex(/^[a-z0-9_-]+$/, 'identifiant de site : minuscules, chiffres, - ou _'), SiteSchema),
+  scoring: z.object({
+    poste: z.object({ default: points, rules: z.array(z.object({ pattern: regex, points })) }),
+    stack: z.object({
+      max: points,
+      rules: z.array(z.object({ group: z.string(), pattern: regex, points })),
+    }),
+    salaire: z.object({ unknown: points, atTarget: points, max: points, stepAboveTarget: z.number().positive() }),
+    mode: z.object({
+      teletravail: points,
+      hybride: points,
+      inconnu: points,
+      sur_site: points,
+      proximity: points,
+      max: points,
+    }),
+    fraicheur: z.object({
+      unknown: points,
+      steps: z.array(z.object({ maxDays: z.number(), points })),
+      older: points,
+    }),
+  }),
+  sheet: SheetSchema,
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
+export type SiteConfig = Config['sites'][string];
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -39,17 +121,29 @@ export function deepMerge(base: unknown, over: unknown): unknown {
   return out;
 }
 
+const readYaml = (file: string): unknown => parse(readFileSync(file, 'utf8')) ?? {};
+
+/** Un fichier YAML, ou tous les *.yaml d'un dossier fusionnés (ordre alphabétique). */
+function readSource(source: string): unknown {
+  if (!statSync(source).isDirectory()) return readYaml(source);
+  return readdirSync(source)
+    .filter((f) => /\.ya?ml$/.test(f))
+    .sort()
+    .reduce<unknown>((acc, f) => deepMerge(acc, readYaml(join(source, f))), {});
+}
+
 /**
- * Règles publiques de `config.yaml`, surchargées par `perso/config.yaml` (ignoré par git) :
+ * Config publique (`config/*.yaml`), surchargée par `perso/config.yaml` (ignoré par git) :
  * domicile, Sheet, et tout réglage personnel.
  */
-export function loadConfig(path = 'config.yaml', localPath: string | null = join(persoDir(), 'config.yaml')): Config {
-  let raw: unknown = parse(readFileSync(path, 'utf8'));
-  if (localPath && existsSync(localPath)) raw = deepMerge(raw, parse(readFileSync(localPath, 'utf8')) ?? {});
+export function loadConfig(source = 'config', localPath: string | null = join(persoDir(), 'config.yaml')): Config {
+  const local = localPath && existsSync(localPath) ? localPath : null;
+  let raw = readSource(source);
+  if (local) raw = deepMerge(raw, readYaml(local));
   const result = ConfigSchema.safeParse(raw);
   if (!result.success) {
     const details = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n');
-    throw new Error(`Config invalide (${path}${localPath && existsSync(localPath) ? ` + ${localPath}` : ''}) :\n${details}`);
+    throw new Error(`Config invalide (${source}${local ? ` + ${local}` : ''}) :\n${details}`);
   }
   return result.data;
 }
@@ -58,7 +152,9 @@ const UNSET = /^\s*(A_COMPLETER)?\s*$/;
 
 /** URL d'export CSV du Sheet de suivi ; erreur explicite si `sheet.id` n'est pas renseigné. */
 export function sheetCsvUrl(cfg: Config): string {
-  if (UNSET.test(cfg.sheet.id)) throw new Error('sheet.id manquant : renseigne-le dans perso/config.yaml (voir perso.example/config.yaml).');
+  if (UNSET.test(cfg.sheet.id)) {
+    throw new Error('sheet.id manquant : renseigne-le dans perso/config.yaml (voir perso.example/config.yaml).');
+  }
   return `https://docs.google.com/spreadsheets/d/${cfg.sheet.id}/export?format=csv&gid=${cfg.sheet.gid}`;
 }
 
@@ -66,4 +162,17 @@ export function sheetCsvUrl(cfg: Config): string {
 export function sheetEditUrl(cfg: Config): string {
   sheetCsvUrl(cfg); // même contrôle
   return `https://docs.google.com/spreadsheets/d/${cfg.sheet.id}/edit#gid=${cfg.sheet.gid}`;
+}
+
+/** Sites actifs, dans l'ordre de la config. */
+export function enabledSites(cfg: Config): [string, SiteConfig][] {
+  return Object.entries(cfg.sites).filter(([, s]) => s.enabled);
+}
+
+/** URL de recherche d'un site pour des mots-clés, ou null si le site impose son champ de recherche. */
+export function searchUrl(site: SiteConfig, keywords: string, region: string): string | null {
+  if (!site.search) return null;
+  return site.search
+    .replaceAll('{keywords}', encodeURIComponent(keywords))
+    .replaceAll('{region}', encodeURIComponent(region));
 }

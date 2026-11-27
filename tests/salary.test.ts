@@ -3,7 +3,7 @@ import { parseSalary, salaryForMinimum, salaryForException, salaryForScore } fro
 import { loadConfig } from '../src/config.js';
 import { makeOffer } from './helpers.js';
 
-const cfg = loadConfig();
+const cfg = loadConfig('config', null);
 
 describe('parseSalary', () => {
   it.each([

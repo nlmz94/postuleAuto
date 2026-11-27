@@ -1,4 +1,4 @@
-export type Site = 'linkedin' | 'hellowork' | 'wttj' | 'welovedevs' | 'visiometiers';
+export type Site = string; // clé de config/sites.yaml
 export type WorkMode = 'hybride' | 'sur_site' | 'teletravail' | 'inconnu';
 export type ApplyMode = 'plateforme' | 'externe' | 'externe_compte';
 

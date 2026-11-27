@@ -1,4 +1,4 @@
-// Usage : npx tsx src/cli/pause.ts action|between  → attend un temps aléatoire (plages de config.yaml)
+// Usage : npx tsx src/cli/pause.ts action|between  → attend un temps aléatoire (pacing, config/recherche.yaml)
 import { loadConfig } from '../config.js';
 
 const kind = process.argv[2];

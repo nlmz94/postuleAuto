@@ -16,7 +16,9 @@ const out = flag === '--out' && outArg ? outArg : input.replace(/\.json$/, '') +
 try {
   const offers = parseOffers(JSON.parse(readFileSync(input, 'utf8')));
   const cfg = loadConfig();
-  const seen = buildSeenIndex(parseSheetCsv(await fetchSheetCsv(sheetCsvUrl(cfg))));
+  const unknown = [...new Set(offers.map((o) => o.site).filter((s) => !cfg.sites[s]))];
+  if (unknown.length) throw new Error(`Site(s) inconnu(s) : ${unknown.join(', ')} (config/sites.yaml : ${Object.keys(cfg.sites).join(', ')})`);
+  const seen = buildSeenIndex(parseSheetCsv(await fetchSheetCsv(sheetCsvUrl(cfg)), cfg.sheet.columns), cfg.search.titleNoise);
   addUrls(seen, loadSentUrls()); // filet : candidatures journalisées même si absentes du Sheet
   const result = rank(offers, cfg, seen, new Date());
   writeFileSync(out, JSON.stringify(result, null, 2));

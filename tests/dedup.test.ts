@@ -7,26 +7,28 @@ import {
   normalizeTitle,
   buildSeenIndex,
   isSeen,
-  SHEET_COLUMNS,
+
 } from '../src/dedup.js';
+import { loadConfig } from '../src/config.js';
 import { makeOffer } from './helpers.js';
 
-const rows = parseSheetCsv(readFileSync('tests/fixtures/sheet.csv', 'utf8'));
-const idx = buildSeenIndex(rows);
+const cfg = loadConfig('config', null);
+const rows = parseSheetCsv(readFileSync('tests/fixtures/sheet.csv', 'utf8'), cfg.sheet.columns);
+const idx = buildSeenIndex(rows, cfg.search.titleNoise);
 
 describe('parseSheetCsv', () => {
   it('a 15 colonnes', () => {
-    expect(SHEET_COLUMNS).toHaveLength(15);
+    expect(cfg.sheet.columns).toHaveLength(15);
   });
   it('ignore les lignes vides', () => {
     expect(rows).toHaveLength(4);
   });
   it('garde les colonnes alignées malgré virgules et sauts de ligne entre guillemets', () => {
     const tricky = rows[3];
-    expect(tricky['Poste proposé']).toBe('Lead dev, back-end\n(H/F)');
-    expect(tricky["Lien de l'offre"]).toBe('https://www.welcometothejungle.com/fr/companies/quanta/jobs/lead-dev?q=1');
-    expect(tricky['Statut']).toBe('À faire manuellement');
-    expect(tricky['Salaire affiché']).toBe('"Selon profil"');
+    expect(tricky.values.title).toBe('Lead dev, back-end\n(H/F)');
+    expect(tricky.values.url).toBe('https://www.welcometothejungle.com/fr/companies/quanta/jobs/lead-dev?q=1');
+    expect(tricky.values.status).toBe('À faire manuellement');
+    expect(tricky.values.salary).toBe('"Selon profil"');
   });
 });
 

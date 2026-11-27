@@ -1,0 +1,64 @@
+# Sites d'emploi parcourus par /postule. Ajouter un site = ajouter une entrée ; enabled: false le désactive.
+# Champs :
+#   name          nom affiché
+#   enabled       site utilisé (défaut : true)
+#   secondary     source d'appoint : sans espace connecté ou sans offre pertinente, on continue sans prévenir
+#   cap           candidatures maximum par lancement sur ce site
+#   home          page qui montre si la session est ouverte (avatar, « Mon compte »…)
+#   search        URL de recherche ; {keywords} et {region} sont remplacés (encodés). null = champ de recherche du site
+#   label         libellé « Site de l'annonce » dans le Sheet
+#   labelExternal libellé quand la candidature part sur le site de l'entreprise ({company} remplacé)
+#   notes         particularités à connaître (lues par l'agent)
+
+sites:
+  linkedin:
+    name: LinkedIn
+    cap: 15
+    home: https://www.linkedin.com/jobs/
+    search: "https://www.linkedin.com/jobs/search/?keywords={keywords}&location={region}&sortBy=DD"
+    label: "LinkedIn (candidature simplifiée)"
+    labelExternal: "LinkedIn (site {company})"
+    notes:
+      - "Les cartes de résultats n'ont pas de lien : cliquer chaque carte et lire le panneau de droite."
+      - "L'en-tête n'indique presque jamais le contrat (« Temps plein ») : chercher le contrat dans toute la description avant de conclure."
+      - "url = https://www.linkedin.com/jobs/view/<currentJobId>/"
+      - "Ignorer les cartes « Candidature envoyée » et les agrégateurs (EngRadar…) qui renvoient vers une offre déjà listée."
+
+  hellowork:
+    name: HelloWork
+    cap: 20
+    home: https://www.hellowork.com/fr-fr/
+    search: "https://www.hellowork.com/fr-fr/emploi/recherche.html?k={keywords}&l={region}&c=CDI&st=date"
+    label: HelloWork
+    notes:
+      - "Ignorer l'« Estimation Hellowork » : ce n'est pas le salaire de l'employeur."
+      - "Les cartes « Suivi de candidature » sont déjà postulées."
+
+  wttj:
+    name: Welcome to the Jungle
+    cap: 20
+    home: https://www.welcometothejungle.com/fr
+    search: null
+    label: Welcome to the Jungle
+    notes:
+      - "Les paramètres d'URL de /fr/jobs sont ignorés : taper les mots-clés dans le champ de recherche."
+      - "« Découvrir mes matchs » filtre selon les préférences du profil WTTJ, pas selon la config."
+      - "Contrat, télétravail et salaire en tête de fiche ; l'adresse dans le bloc « Le lieu de travail »."
+      - "Les CV joints sont conservés dans « Mon espace »."
+
+  welovedevs:
+    name: WeLoveDevs
+    cap: 20
+    home: https://welovedevs.com/app/fr/jobs
+    search: null
+    label: WeLoveDevs
+
+  visiometiers:
+    name: Visiométiers
+    secondary: true
+    cap: 20
+    home: https://visiometiers.com
+    search: null
+    label: Visiométiers
+    notes:
+      - "Plateforme de découverte de métiers : souvent sans espace candidat."

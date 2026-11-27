@@ -1,7 +1,34 @@
-# Réglages personnels, superposés à config.yaml (copier dans perso/config.yaml).
-# Toute autre clé de config.yaml peut aussi être surchargée ici.
+# Réglages personnels, superposés à config/*.yaml (copier dans perso/config.yaml, ignoré par git).
+# Seules les deux premières valeurs sont obligatoires ; toute autre clé de config/ peut être surchargée ici,
+# les objets sont fusionnés et les listes remplacées en bloc. Exemples commentés ci-dessous.
+
 search:
-  home: "A_COMPLETER"          # adresse du domicile, point de départ des trajets
+  home: "A_COMPLETER"          # adresse précise du domicile (numéro et voie), point de départ des trajets
+  # region: "Auvergne-Rhône-Alpes"
+  # titleNoise: [lyon, rhone]
+  # keywords:
+  #   fr: [développeur Python, data engineer]
+  #   en: [python developer]
+
 sheet:
   id: "A_COMPLETER"            # identifiant du Google Sheet de suivi (dans son URL : /spreadsheets/d/<id>/edit)
   gid: "0"                     # onglet (#gid=… dans l'URL)
+
+# salary:
+#   min: 40000
+#   target: 45000
+# commute:
+#   max: 40
+# contract:
+#   label: CDI
+# run:
+#   target: 10
+# sites:
+#   visiometiers:
+#     enabled: false
+#   indeed:
+#     name: Indeed
+#     cap: 10
+#     home: https://fr.indeed.com/
+#     search: "https://fr.indeed.com/jobs?q={keywords}&l={region}"
+#     label: Indeed

@@ -1,5 +1,5 @@
 import type { Config } from './config.js';
-import { canonicalUrl, normalizeCompany, normalizeTitle, type SeenIndex } from './dedup.js';
+import { canonicalUrl, offerKey, type SeenIndex } from './dedup.js';
 import { evaluate, type ExclusionReason } from './filter.js';
 import { score } from './score.js';
 import type { Offer } from './types.js';
@@ -18,7 +18,7 @@ export function rank(offers: Offer[], cfg: Config, seen: SeenIndex, today: Date)
   const batch = new Set<string>();
 
   for (const o of offers) {
-    const keys = [canonicalUrl(o.url), `${normalizeCompany(o.company)}|${normalizeTitle(o.title)}`];
+    const keys = [canonicalUrl(o.url), offerKey(o.company, o.title, cfg.search.titleNoise)];
     if (keys.some((k) => batch.has(k))) continue; // même offre vue deux fois dans ce lancement
     keys.forEach((k) => batch.add(k));
 
