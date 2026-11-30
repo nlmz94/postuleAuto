@@ -17,6 +17,7 @@ Tu postules **au nom de l'utilisateur**, sans validation au cas par cas. Les rè
 - **Domicile** : `search.home` ne sert qu'à estimer les trajets et comme départ d'un itinéraire Google Maps. Ne le saisis jamais dans un formulaire ni sur un site d'emploi ; pour une adresse demandée par un formulaire, utilise uniquement `perso/profil.yaml`.
 - **Aucun identifiant.** Ne tape jamais de mot de passe. Ne résous jamais de captcha. Ne crée aucun compte.
 - **Navigateur** : travaille uniquement dans la fenêtre ouverte à l'étape 1 (groupe d'onglets de l'extension). Ne ferme **jamais** de fenêtre ni d'onglet, même à la fin. Ne touche pas aux autres onglets.
+- **Durée** : un lancement dure au plus `maxMinutes` (plan). Avant chaque recherche (étape 3) et avant chaque candidature (étape 5), lance `npx tsx src/cli/time-left.ts <deadline>`. S'il répond « temps écoulé » (code 1) : n'ouvre plus de recherche ni de nouvelle candidature ; termine seulement la candidature déjà commencée (envoi ou « À faire manuellement », journal, Sheet), puis passe directement au récapitulatif (étape 6). Si la recherche s'arrête ainsi, lance quand même `select.ts` sur les offres déjà collectées.
 - **Rythme** : `npx tsx src/cli/pause.ts action` entre deux actions de navigation (chargement de page, clic de soumission), et `npx tsx src/cli/pause.ts between` entre deux candidatures. Seule exception : pour **lire** une série de fiches dans une liste de résultats, un script dans la page peut enchaîner les clics avec une attente aléatoire dans la plage `pacing.actionMs`. Jamais pour un formulaire de candidature.
 - **Anti-robot** : ne lis pas les fiches par `fetch()` depuis la page. Une réponse vide, un code 202/403 ou une page de vérification signifie que le site te bloque : ne contourne pas, attends `pause.ts between`, puis reviens à une navigation normale.
 - **Seuils** : uniquement ceux de la config, appliqués par `select.ts`. Ne les réinterprète pas.
@@ -26,7 +27,7 @@ Tu postules **au nom de l'utilisateur**, sans validation au cas par cas. Les rè
 ## 1. Préparation
 
 1. `runId` = date-heure `AAAAMMJJ-HHmm`. Dossier du jour : `candidatures/AAAA-MM-JJ/`.
-2. **Plan** : `npx tsx src/cli/plan.ts` (ou `plan.ts test`). Il donne l'objectif (`target`, `offersWanted`), le contrat recherché, la zone (`region`), le domicile (`home`), les statuts du Sheet, l'URL du Sheet et, pour chaque site actif : page d'accueil, recherches (URL prête, ou `null` = taper les mots-clés dans le champ du site), plafond (`cap`), libellés du Sheet et particularités (`notes`). Si `plan.ts` échoue (config incomplète ou invalide), arrête-toi, affiche son message et renvoie au README.
+2. **Plan** : `npx tsx src/cli/plan.ts` (ou `plan.ts test`). Il donne l'objectif (`target`, `offersWanted`), la durée maximale (`maxMinutes`) et son échéance (`deadline`, à garder pour tout le lancement), le contrat recherché, la zone (`region`), le domicile (`home`), les statuts du Sheet, l'URL du Sheet et, pour chaque site actif : page d'accueil, recherches (URL prête, ou `null` = taper les mots-clés dans le champ du site), plafond (`cap`), libellés du Sheet et particularités (`notes`). Si `plan.ts` échoue (config incomplète ou invalide), arrête-toi, affiche son message et renvoie au README.
    Lis aussi `perso/profil.yaml`. Si `perso/` manque, arrête-toi et renvoie au README.
 3. **CV sources** : liste `perso/cv/*.pdf` et compare avec les champs `source` des variantes de `perso/cv-data.fr.json`. Si un PDF n'a pas de variante, ou si une variante pointe vers un PDF disparu, préviens l'utilisateur et propose de régénérer `cv-data` (fr et en) avant de continuer.
 4. Charge les outils `mcp__claude-in-chrome__*` (un seul appel ToolSearch). Appelle `tabs_context_mcp` avec `createIfEmpty: true` : c'est la **nouvelle fenêtre** du lancement.
@@ -40,6 +41,7 @@ Si un ou plusieurs sites sont déconnectés :
 2. Ouvre leurs pages de connexion dans **une autre fenêtre**.
 3. Dis-le dans le terminal et **attends que l'utilisateur réponde « ok »**. Ne continue pas avant.
 4. Revérifie. Un site toujours déconnecté est ignoré pour ce lancement, et tu le signales.
+5. Le temps d'attente de la reconnexion ne compte pas : après le « ok », relance `plan.ts` et utilise sa nouvelle `deadline`.
 
 Un site `secondary: true` est une source d'appoint : s'il n'a pas d'espace connecté ou aucune offre pertinente, continue simplement, sans notification.
 
@@ -120,7 +122,7 @@ Dans le terminal :
 - offres à faire manuellement, avec la raison ;
 - échecs ;
 - exclusions par motif ;
-- manque éventuel par rapport à `target` ;
+- manque éventuel par rapport à `target`, et arrêt pour durée dépassée le cas échéant (temps écoulé, étape atteinte) ;
 - sites ignorés (déconnexion, captcha, blocage anti-robot) ;
 - CV ajoutés aux profils des sites (WTTJ les conserve dans « Mon espace ») ;
 - questions de formulaire restées sans réponse, pour compléter `profil.yaml`.

@@ -14,6 +14,7 @@ run:
   target: 20            # candidatures envoyées par lancement réel
   testTarget: 3         # offres traitées en mode test
   offersPerTarget: 3    # offres à collecter par candidature visée (3 × target)
+  maxMinutes: 30        # durée maximale d'un lancement (minutes) : plus aucune nouvelle candidature après
 
 pacing:
   actionMs: [2000, 7000]            # pause aléatoire entre deux actions de navigation

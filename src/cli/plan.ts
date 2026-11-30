@@ -2,6 +2,7 @@
 //   Déroulé d'un lancement, tiré de config/ + perso/config.yaml : objectif, sites actifs (pages, recherches, plafonds,
 //   libellés du Sheet, particularités) et URL du Sheet. Lu par /postule au lieu de valeurs écrites en dur.
 import { enabledSites, loadConfig, searchUrl, sheetEditUrl } from '../config.js';
+import { deadlineFrom } from '../run-time.js';
 
 const mode = process.argv[2];
 if (mode === '--help' || (mode && mode !== 'test')) {
@@ -25,6 +26,8 @@ try {
     mode: mode === 'test' ? 'test' : 'reel',
     target,
     offersWanted: Math.ceil(target * cfg.run.offersPerTarget),
+    maxMinutes: cfg.run.maxMinutes,
+    deadline: deadlineFrom(new Date(), cfg.run.maxMinutes),
     contract: cfg.contract.label,
     maxAgeDays: cfg.freshness.maxAgeDays || null,
     region: cfg.search.region,

@@ -111,6 +111,7 @@ Pour tout redéfinir, copiez `config.example/` dans `config/` et remplissez-le.
 | `presence.comfortableDays` / `premiumPerExtraDay` | jours au bureau sans pénalité ; chaque jour en plus doit valoir ce supplément de salaire | 5 (désactivé) / 5 000 |
 | `scoring.poste.rules` / `stack.rules` | intitulés et technologies qui font monter une offre | aucune |
 | `run.target` / `testTarget` | candidatures par lancement réel / test | 20 / 3 |
+| `run.maxMinutes` | durée maximale d'un lancement de `/postule` (plus de nouvelle candidature après) | 30 |
 | `sites.<id>.enabled` / `cap` | site actif, candidatures maximum sur ce site | 5 sites français |
 | `sheet.columns` | colonnes du Sheet, dans l'ordre | 15 colonnes |
 

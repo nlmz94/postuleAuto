@@ -13,6 +13,7 @@ run:
   target:               # candidatures envoyées par lancement réel
   testTarget:           # offres traitées par /postule test
   offersPerTarget:      # offres à collecter par candidature visée (3 = 3 × target)
+  maxMinutes:           # durée maximale d'un lancement de /postule, en minutes (30 par défaut)
 
 pacing:                 # pauses aléatoires, pour un rythme humain
   actionMs: []          # entre deux actions, en millisecondes : [min, max]

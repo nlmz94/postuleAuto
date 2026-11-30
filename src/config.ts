@@ -91,6 +91,7 @@ export const ConfigSchema = z.object({
     target: z.number().int().positive(),
     testTarget: z.number().int().positive(),
     offersPerTarget: z.number().positive(),
+    maxMinutes: z.number().int().positive().default(30), // durée maximale d'un lancement de /postule
   }),
   pacing: z.object({ actionMs: range, betweenApplicationsS: range }),
   sites: z.record(z.string().regex(/^[a-z0-9_-]+$/, 'identifiant de site : minuscules, chiffres, - ou _'), SiteSchema),

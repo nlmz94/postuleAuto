@@ -24,6 +24,8 @@ Lit les **mails non lus** de l'adresse de candidature (Proton Mail Bridge, `pers
 
 ## 2. Pour chaque mail (du plus ancien au plus récent)
 
+**Mail transféré** (objet en « Fwd: », « TR: », « Fw: », ou expéditeur = l'utilisateur lui-même) : l'expéditeur, la date et l'objet utiles sont ceux du message d'origine, cités en tête du texte (« Forwarded message », « Message transféré », « De : / From: »). Rapproche et classe avec ces informations d'origine, et traite les mails transférés dans l'ordre de leurs **dates d'origine**. Un transfert dont le message d'origine est illisible est « non rapproché ».
+
 1. **Rapprochement** avec une ligne : nom de la société dans l'expéditeur, le domaine, l'objet ou le texte ; intitulé du poste ; plateforme (Welcome Kit, Lever, Teamtailor, LinkedIn…). Une seule ligne doit correspondre sans ambiguïté.
    - Aucune ligne ou plusieurs possibles → n'écris rien, ne marque pas lu, note « non rapproché ».
    - Mail sans rapport avec une candidature (publicité, newsletter, alerte d'offres, vérification de compte) → `mails.ts seen <uid>`, note « ignoré ».
