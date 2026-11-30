@@ -49,7 +49,16 @@ const SheetSchema = z
     id: z.string(),
     gid: z.coerce.string().default('0'),
     dateFormat: z.enum(['DD/MM/YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD']).default('DD/MM/YYYY'),
-    statuses: z.object({ sent: z.string(), manual: z.string() }),
+    statuses: z.object({
+      sent: z.string(),
+      manual: z.string(),
+      received: z.string().default('Accusé de réception'),
+      info: z.string().default("Demande d'infos"),
+      interview: z.string().default('Entretien'),
+      offer: z.string().default('Offre reçue'),
+      rejected: z.string().default('Refusée'),
+      waiting: z.array(z.string()).default([]), // statuts saisis à la main, équivalents à « envoyée » (ex. Relancée)
+    }),
     columns: z.array(z.object({ header: z.string(), value: z.enum(SHEET_VALUES).optional() })).min(1),
     salaryLabels: z.object({ unknown: z.string(), estimated: z.string() }),
   })

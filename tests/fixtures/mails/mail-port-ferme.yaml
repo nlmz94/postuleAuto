@@ -1,0 +1,6 @@
+imap:
+  host: 127.0.0.1
+  port: 1
+  security: starttls
+  user: test@example.com
+  password: SECRET-XYZ

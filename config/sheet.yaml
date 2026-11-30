@@ -7,6 +7,13 @@ sheet:
   statuses:
     sent: Envoyée
     manual: À faire manuellement
+    # Réponses lues par /mails, dans l'ordre de progression ; rejected est final (sauf après une offre).
+    received: Accusé de réception
+    info: Demande d'infos
+    interview: Entretien
+    offer: Offre reçue
+    rejected: Refusée
+    waiting: []          # statuts saisis à la main équivalents à « envoyée » (ex. [Relancée, Pas de réponse])
   # Colonnes, dans l'ordre du Sheet. value = donnée écrite ; sans value, la colonne est laissée vide (remplie à la main).
   # Valeurs possibles : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary.
   # Le Sheet doit contenir une colonne url (sert à repérer les offres déjà postulées et à vérifier l'écriture).

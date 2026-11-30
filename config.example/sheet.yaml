@@ -7,6 +7,12 @@ sheet:
   statuses:
     sent: ""            # statut d'une candidature envoyée
     manual: ""          # statut d'une candidature à faire à la main
+    received: ""        # /mails : accusé de réception
+    info: ""            # /mails : le recruteur demande des informations
+    interview: ""       # /mails : proposition d'entretien
+    offer: ""           # /mails : offre reçue
+    rejected: ""        # /mails : refus (final, sauf après une offre)
+    waiting: []         # /mails : statuts manuels équivalents à « envoyée » (ex. [Relancée])
   # Colonnes dans l'ordre du Sheet. value = donnée écrite ; sans value, la colonne reste vide (remplie à la main).
   # Valeurs : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary.
   # Une colonne url est obligatoire.

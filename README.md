@@ -48,6 +48,25 @@ Dans Claude Code, depuis ce dossier :
 
 Une nouvelle fenêtre du navigateur s'ouvre ; elle n'est jamais fermée par le programme.
 
+### Réponses par mail (`/mails`)
+
+`/mails` lit les mails **non lus** de l'adresse de candidature, les rapproche des lignes du Sheet et met à jour **uniquement la colonne Statut** (accusé de réception, demande d'infos, entretien, offre, refus ; jamais de retour en arrière). Un mail traité est marqué comme lu ; un mail impossible à rattacher reste non lu.
+
+Prérequis :
+1. Proton Mail Bridge installé et lancé, en **mode adresses séparées**, pour ne donner accès qu'à l'adresse de candidature.
+2. `perso/mail.yaml` (hors git) avec les paramètres IMAP que Bridge affiche pour cette adresse :
+   ```yaml
+   imap:
+     host: 127.0.0.1
+     port: 1143
+     security: starttls
+     user: <adresse>
+     password: <mot de passe Bridge, pas celui du compte>
+   ```
+3. Libellés de la colonne Statut dans `sheet.statuses` (voir `config/sheet.yaml`) ; ils doivent figurer dans la liste déroulante du Sheet s'il y en a une. `sheet.statuses.waiting` liste les statuts saisis à la main équivalents à « envoyée » (ex. `[Relancée]`).
+
+Outils : `npx tsx src/cli/mails.ts fetch --out <fichier>` (lecture sans marquer lu), `mails.ts seen <uid…>`, `mails.ts can-advance "<statut>" <clé>`, `npx tsx src/cli/sheet-find.ts [--json]`.
+
 ## Paramètres
 
 ### Où ils se trouvent

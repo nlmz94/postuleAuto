@@ -106,3 +106,58 @@ export function nextEmptyRow(csv: string): number {
   });
   return last + 1;
 }
+
+/** Lettre de la colonne (A, B, …, Z, AA…) dont la `value` vaut `value` dans sheet.columns. */
+export function columnLetter(cfg: Config, value: SheetValue): string {
+  const i = cfg.sheet.columns.findIndex((c) => c.value === value);
+  if (i < 0) throw new Error(`Aucune colonne avec value: ${value} dans sheet.columns`);
+  return letter(i + 1);
+}
+
+/** Candidature du Sheet avec son numéro de ligne (1-based, en-tête = 1), pour la commande /mails. */
+export interface ApplicationRow {
+  row: number;
+  company: string;
+  title: string;
+  shortTitle: string;
+  siteLabel: string;
+  url: string;
+  status: string;
+}
+
+/** Candidatures du Sheet (export CSV) ; les lignes vides sont ignorées sans décaler les numéros. */
+export function listApplications(csv: string, cfg: Config): ApplicationRow[] {
+  const [, ...data] = parseCsv(csv.replace(/^﻿/, ''));
+  const col = (v: SheetValue) => cfg.sheet.columns.findIndex((c) => c.value === v);
+  const get = (r: string[], v: SheetValue) => (col(v) >= 0 ? (r[col(v)] ?? '').trim() : '');
+  return data.flatMap((r, i) =>
+    r.some((v) => v.trim() !== '')
+      ? [{ row: i + 2, company: get(r, 'company'), title: get(r, 'title'), shortTitle: get(r, 'shortTitle'), siteLabel: get(r, 'siteLabel'), url: get(r, 'url'), status: get(r, 'status') }]
+      : [],
+  );
+}
+
+/** Cellules (notation A1) dont la valeur diffère entre deux exports CSV du Sheet. */
+export function diffCells(beforeCsv: string, afterCsv: string): { cell: string; before: string; after: string }[] {
+  const a = parseCsv(beforeCsv.replace(/^﻿/, ''));
+  const b = parseCsv(afterCsv.replace(/^﻿/, ''));
+  const out: { cell: string; before: string; after: string }[] = [];
+  for (let r = 0; r < Math.max(a.length, b.length); r++) {
+    const ra = a[r] ?? [], rb = b[r] ?? [];
+    for (let c = 0; c < Math.max(ra.length, rb.length); c++) {
+      const va = ra[c] ?? '', vb = rb[c] ?? '';
+      if (va !== vb) out.push({ cell: letter(c + 1) + (r + 1), before: va, after: vb });
+    }
+  }
+  return out;
+}
+
+function letter(n: number): string {
+  let s = '';
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
