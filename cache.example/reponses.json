@@ -1,0 +1,38 @@
+[
+  {
+    "question": "Avez-vous le niveau d'études requis : Master ?",
+    "key": "niveau etudes requis master",
+    "answer": "Oui",
+    "kind": "fait",
+    "condition": null,
+    "source": { "from": "cv", "file": "perso/cv-data.fr.json", "excerpt": "Master Informatique, Université Exemple (2018-2020)" },
+    "sourceHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "learnedAt": "2026-12-01",
+    "lastUsed": "2026-12-01",
+    "uses": 1
+  },
+  {
+    "question": "Êtes-vous prêt à venir 4 jours par semaine sur site ?",
+    "key": "pret venir jours semaine site",
+    "answer": "Oui si la condition est remplie, sinon Non",
+    "kind": "preference",
+    "condition": "4 jours sur site : oui si le salaire proposé est au moins 55 k€ (pas le bas de la fourchette), sinon non",
+    "source": { "from": "profil", "file": "perso/profil.yaml", "excerpt": "questions.jours_sur_site_acceptes : 3 ; 4 j seulement si salaire ≥ 55 k€" },
+    "sourceHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "learnedAt": "2026-12-01",
+    "lastUsed": "2026-12-01",
+    "uses": 1
+  },
+  {
+    "question": "Quel est votre salaire actuel ?",
+    "key": "salaire actuel",
+    "answer": "Je préfère ne pas le communiquer",
+    "kind": "preference",
+    "condition": null,
+    "source": { "from": "utilisateur", "file": null, "excerpt": "réponse donnée dans le chat" },
+    "sourceHash": null,
+    "learnedAt": "2026-12-01",
+    "lastUsed": "2026-12-01",
+    "uses": 1
+  }
+]

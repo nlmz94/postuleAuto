@@ -1,0 +1,44 @@
+{
+  "https://jobs.example.com/exemple-sa/developpeur-php": {
+    "url": "https://jobs.example.com/exemple-sa/developpeur-php",
+    "aliases": ["https://www.welcometothejungle.com/fr/companies/exemple-sa/jobs/developpeur-php_paris"],
+    "key": "exemple|developpeur php symfony",
+    "company": "Exemple SA",
+    "title": "Développeur PHP Symfony (H/F)",
+    "site": "linkedin",
+    "verdict": "envoyee",
+    "motif": null,
+    "postedAt": "2026-11-28",
+    "firstSeen": "2026-12-01",
+    "lastSeen": "2026-12-01",
+    "recheckAfter": null
+  },
+  "https://jobs.example.com/demo-corp/lead-dev": {
+    "url": "https://jobs.example.com/demo-corp/lead-dev",
+    "aliases": [],
+    "key": "demo corp|dev lead",
+    "company": "Demo Corp",
+    "title": "Lead Dev",
+    "site": "hellowork",
+    "verdict": "exclue",
+    "motif": "contrat_vide",
+    "postedAt": "2026-11-30",
+    "firstSeen": "2026-12-01",
+    "lastSeen": "2026-12-01",
+    "recheckAfter": "2026-12-08"
+  },
+  "https://jobs.example.com/fictif/dev-dotnet": {
+    "url": "https://jobs.example.com/fictif/dev-dotnet",
+    "aliases": [],
+    "key": "fictif|developer dotnet",
+    "company": "Fictif",
+    "title": "Developer .NET",
+    "site": "linkedin",
+    "verdict": "nulle",
+    "motif": "stack hors profil (.NET)",
+    "postedAt": null,
+    "firstSeen": "2026-12-01",
+    "lastSeen": "2026-12-01",
+    "recheckAfter": null
+  }
+}

@@ -13,6 +13,9 @@ const excluded = (reason: string) => ({ status: 'exclu', reason });
 describe('evaluate', () => {
   it('offre de base éligible', () => expect(ev({})).toEqual({ status: 'eligible' }));
   it('CDD exclu', () => expect(ev({ contract: 'CDD' })).toEqual(excluded('contrat')));
+  it('Freelance exclu (motif définitif contrat)', () => expect(ev({ contract: 'Freelance' })).toEqual(excluded('contrat')));
+  it('contrat non indiqué → contrat_vide (motif provisoire)', () =>
+    expect(ev({ contract: '  ' })).toEqual(excluded('contrat_vide')));
   it('« cdi » en minuscules accepté', () => expect(ev({ contract: 'cdi' })).toEqual({ status: 'eligible' }));
   it('« contrat à durée indéterminée » accepté', () =>
     expect(ev({ contract: 'Contrat à durée indéterminée' })).toEqual({ status: 'eligible' }));
@@ -82,8 +85,10 @@ describe('ancienneté (freshness.maxAgeDays)', () => {
     expect(evaluate(makeOffer({ postedAt: '2026-11-10' }), cfg15, empty, today)).toEqual(excluded('trop_ancienne')));
   it('15 jours ou moins : acceptée', () =>
     expect(evaluate(makeOffer({ postedAt: '2026-11-14' }), cfg15, empty, today).status).not.toBe('exclu'));
-  it('date inconnue : acceptée', () =>
-    expect(evaluate(makeOffer({ postedAt: null }), cfg15, empty, today).status).not.toBe('exclu'));
+  it('date inconnue : exclue', () =>
+    expect(evaluate(makeOffer({ postedAt: null }), cfg15, empty, today)).toEqual(excluded('date_inconnue')));
+  it('date inconnue sans limite (0) : acceptée', () =>
+    expect(evaluate(makeOffer({ postedAt: null }), { ...cfg, freshness: { maxAgeDays: 0 } }, empty, today).status).not.toBe('exclu'));
   it('0 : aucune limite', () =>
     expect(evaluate(makeOffer({ postedAt: '2020-01-01' }), { ...cfg, freshness: { maxAgeDays: 0 } }, empty, today).status).not.toBe('exclu'));
 });

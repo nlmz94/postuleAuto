@@ -75,6 +75,7 @@ export const ConfigSchema = z.object({
   remote: z.object({ minSalary: z.number() }),
   experience: z.object({ maxRequired: z.number().int().positive() }),
   freshness: z.object({ maxAgeDays: z.number().int().nonnegative() }),
+  memoire: z.object({ recheckDays: z.number().int().positive() }),
   presence: z.object({
     comfortableDays: z.number().int().min(0).max(5),
     premiumPerExtraDay: z.number().positive(),

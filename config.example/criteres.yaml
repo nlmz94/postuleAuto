@@ -29,6 +29,9 @@ experience:
 freshness:
   maxAgeDays:           # âge maximum d'une offre en jours ; plus ancienne : exclue et pas lue (0 = aucune limite)
 
+memoire:
+  recheckDays:          # offre écartée pour un motif provisoire (contrat non indiqué, salaire ou trajet inconnu) : revue après N jours (ex. 7)
+
 presence:               # préférence (score), pas une exclusion
   comfortableDays:      # jours au bureau par semaine sans pénalité (0 à 5)
   premiumPerExtraDay:   # chaque jour en plus doit être payé autant au-dessus de salary.target…

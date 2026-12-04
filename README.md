@@ -204,6 +204,25 @@ sites.indeed.cap: Invalid input: expected number, received undefined
 Elles se trouvent dans `perso/profil.yaml`, section `questions`. Une valeur `A_COMPLETER` envoie l'offre en
 « À faire manuellement ».
 
+## Mémoire locale
+
+À chaque lancement, `/postule` enrichit `cache/` (non versionné) pour ne pas refaire le même travail :
+
+| Fichier | Contenu | Commande |
+|---|---|---|
+| `cache/offres.json` | offres déjà vues : verdict (`envoyee`, `manuel`, `exclue`, `nulle`) et motif | `npx tsx src/cli/offres.ts check <liste.txt>` · `add clé=valeur …` · `alias <url> <autre url>` |
+| `cache/reponses.json` | réponses de formulaire apprises, avec leur source (CV, profil, config ou vous) | `npx tsx src/cli/reponses.ts find "<question>"` · `add …` · `used <clé>` |
+| `cache/sites/<id>.md` | marche à suivre par site ou ATS (40 lignes au plus) | `npx tsx src/cli/sites.ts which <url>` · `check` |
+
+- Une offre écartée pour un motif provisoire (contrat non indiqué, salaire ou trajet inconnu) est revue après
+  `memoire.recheckDays` jours (`config/criteres.yaml`). Les autres ne sont plus jamais rouvertes.
+- Une réponse tirée d'un fichier (CV, profil) est marquée `a_reverifier` dès que ce fichier change. Vos propres réponses
+  n'expirent pas.
+- Jamais stockés : mots de passe, identifiants, numéros d'identité, données bancaires, adresse du domicile.
+- `cache.example/` montre le format avec des données fictives. Pour repartir de zéro, supprimez `cache/offres.json`,
+  `cache/reponses.json` ou `cache/sites/`.
+- Amorçage depuis les journaux existants : `npx tsx src/cli/memoire-init.ts`.
+
 ## Développement
 
 ```bash

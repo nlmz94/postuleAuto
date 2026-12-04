@@ -5,6 +5,7 @@ import { addUrls, buildSeenIndex, fetchSheetCsv, parseSheetCsv } from '../dedup.
 import { loadSentUrls } from '../runlog.js';
 import { parseOffers } from '../offer-schema.js';
 import { rank } from '../select.js';
+import { applyMemory, recordOffer } from '../memory/offres.js';
 
 const [input, flag, outArg] = process.argv.slice(2);
 if (!input || input === '--help') {
@@ -20,7 +21,15 @@ try {
   if (unknown.length) throw new Error(`Site(s) inconnu(s) : ${unknown.join(', ')} (config/sites.yaml : ${Object.keys(cfg.sites).join(', ')})`);
   const seen = buildSeenIndex(parseSheetCsv(await fetchSheetCsv(sheetCsvUrl(cfg)), cfg.sheet.columns), cfg.search.titleNoise);
   addUrls(seen, loadSentUrls()); // filet : candidatures journalisées même si absentes du Sheet
-  const result = rank(offers, cfg, seen, new Date());
+  // Mémoire locale : offres déjà jugées définitivement → exclues d'office, sans être rescorées.
+  const mem = applyMemory(offers, { titleNoise: cfg.search.titleNoise });
+  const result = rank(mem.kept, cfg, seen, new Date());
+  for (const { offer: o, reason } of result.excluded)
+    recordOffer(
+      { url: o.url, company: o.company, title: o.title, site: o.site, verdict: 'exclue', motif: reason, postedAt: o.postedAt },
+      { recheckDays: cfg.memoire.recheckDays, titleNoise: cfg.search.titleNoise },
+    );
+  result.excluded.unshift(...(mem.excluded as typeof result.excluded));
   writeFileSync(out, JSON.stringify(result, null, 2));
 
   const byReason: Record<string, number> = {};

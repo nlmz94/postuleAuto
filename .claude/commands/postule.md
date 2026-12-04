@@ -51,6 +51,10 @@ Pour chaque site connecté, dans l'ordre du plan :
 - Lance chaque recherche de `searches` (mots-clés fr puis en) : ouvre `url`, ou, si elle vaut `null`, tape `keywords` dans le champ de recherche du site. Filtres du site quand ils existent : contrat `contract`, zone `region`, offres récentes d'abord.
 - Si `fullRemotePass` : une passe supplémentaire « télétravail complet », pays entier.
 - **Ancienneté** : si le plan donne `maxAgeDays`, n'ouvre pas une fiche dont la carte ou la liste indique une publication plus ancienne (« il y a 3 semaines », « il y a 1 mois »…) ; trie par date et arrête de parcourir une liste dès que les offres dépassent cette limite. Date inconnue sur la carte : ouvre la fiche, et `select.ts` tranchera sur `postedAt`.
+  - `postedAt` est la date de **première** publication, jamais celle d'une republication. Une fiche « Republication il y a… » (LinkedIn) ou un id d'offre nettement plus ancien que ses voisins cache souvent une vieille offre : cherche la date d'origine (site de l'entreprise, « Publié le », page carrière) et prends **la plus ancienne** des dates trouvées.
+  - Avant de postuler sur le site de l'entreprise, relis sa date de publication : si elle dépasse `maxAgeDays`, mets à jour `postedAt` (`offer.ts set`) et relance `select.ts`.
+  - Date d'origine introuvable : `postedAt: null` ; `select.ts` l'exclut (motif `date_inconnue`). Ne devine jamais une date.
+- **Mémoire des offres** : avant d'ouvrir des fiches, écris les URL de la page de résultats (une par ligne, ou `société|intitulé` quand l'URL manque) dans un fichier temporaire et lance `npx tsx src/cli/offres.ts check <fichier>`. N'ouvre que les offres `inconnue` ou `a_revoir` ; les autres sont déjà jugées. Une offre que tu écartes à la lecture sans la passer à `offer.ts` (stack hors profil, ESN de portage, doublon…) : `npx tsx src/cli/offres.ts add url=<url> "company=<société>" "title=<intitulé>" site=<id> verdict=nulle "motif=<raison courte>"`. Une même offre vue sous deux URL : `offres.ts alias <url connue> <autre url>`.
 - Applique les `notes` du site (pièges connus, où trouver contrat, salaire, adresse).
 - Parcours assez de résultats pour obtenir au moins `offersWanted` offres au total, tous sites confondus. En mode test aussi : la recherche est complète, seules les candidatures s'arrêtent.
 
@@ -92,9 +96,14 @@ Parcours `ranked` dans l'ordre jusqu'à **`target` candidatures au statut `statu
 
    Puis lance `npx tsx src/cli/cv-build.ts <dossier>/override.json <dossier>`. Si le garde-fou refuse, corrige selon le message, au maximum 2 fois. S'il refuse encore, retire `title` et `summary` (variante de base) et relance.
    N'écris jamais dans le titre ou l'accroche une technologie de l'offre absente du CV (ex. Laravel, PostgreSQL) : mets en avant ce qui s'en approche réellement.
-4. **Postuler** — avant de remplir quoi que ce soit, ouvre le formulaire et fais deux contrôles :
+4. **Postuler** — ouvre le formulaire, puis `npx tsx src/cli/sites.ts which <url du formulaire>` : si une fiche existe, lis-la d'abord (pièges et marche à suivre connus) au lieu de redécouvrir le site. Avant de remplir quoi que ce soit, fais deux contrôles :
    - **Captcha visible** : `!!document.querySelector('iframe[src*="recaptcha"][src*="anchor"]:not([src*="size=invisible"]), iframe[src*="hcaptcha.com"], iframe[src*="challenges.cloudflare.com"]')` (et la même chose dans un formulaire en iframe). S'il est présent → « À faire manuellement » (motif `captcha`), sans remplir.
-   - **Questions obligatoires** : liste-les. Chacune doit trouver sa réponse dans `profil.yaml` (section `questions` comprise) ou dans le CV. Sinon, ou si la réponse vaut `A_COMPLETER` → « À faire manuellement », avec les questions dans `reponses.md`.
+   - **Questions obligatoires** : liste-les et cherche chaque réponse dans cet ordre :
+     1. `perso/profil.yaml` (section `questions` comprise) ;
+     2. `npx tsx src/cli/reponses.ts find "<question>"` : une réponse `valide` s'utilise telle quelle (puis `reponses.ts used <clé>`) ; une préférence avec `condition` se réévalue pour l'offre (ex. 4 jours sur site : oui seulement si le salaire proposé suit) ; `a_reverifier` → relis la source citée avant de l'utiliser, puis réenregistre-la ;
+     3. **déduction logique** depuis le CV, le profil et la config, pour les faits (années sur une techno, diplôme) comme pour les préférences (CDI recherché → freelance : non ; salaire actuel → « je préfère ne pas le communiquer » si le profil le dit). Enregistre chaque déduction : `npx tsx src/cli/reponses.ts add "question=<question>" "answer=<réponse>" kind=fait|preference from=cv|profil|config file=<fichier source> "excerpt=<extrait qui justifie>"` (+ `"condition=<règle>"` pour une préférence conditionnelle) ;
+     4. sinon → « À faire manuellement », avec les questions dans `reponses.md`. Même chose si la réponse vaut `A_COMPLETER`.
+     Jamais dans la mémoire : mot de passe, identifiant, numéro d'identité, donnée bancaire, adresse du domicile (la commande refuse).
 
    Puis :
    - **Formulaire dans une iframe** (Welcome Kit, ATS divers) : ses champs sont inaccessibles, et le CV ne peut pas y être joint. Ouvre l'URL de l'iframe dans le même onglet (`location.href = iframe.src`) et remplis-la en pleine page.
@@ -111,7 +120,8 @@ Parcours `ranked` dans l'ordre jusqu'à **`target` candidatures au statut `statu
    - Copie la TSV dans le presse-papiers (PowerShell) : `Set-Clipboard -Value (Get-Content -Raw -Encoding UTF8 '<dossier>/ligne.tsv')`.
    - Dans la fenêtre, ouvre l'URL `sheet` du plan (une fois, puis garde l'onglet). Va sur la cellule cible via la zone de nom, en haut à gauche, puis colle avec Ctrl+V.
    - `npx tsx src/cli/sheet-verify.ts "<url de l'offre>"`. En cas d'échec, réessaie jusqu'à 3 fois à 10 s d'intervalle (l'export CSV peut avoir du retard). Si ça échoue toujours : PushNotification, puis pause et attente de l'utilisateur. N'écris plus rien dans le Sheet tant que ce n'est pas réglé.
-6. `log.ts` (statut final), puis `pause.ts between`.
+6. `log.ts` (statut final ; `envoyee` et `manuel` alimentent aussi `cache/offres.json`), puis `pause.ts between`.
+7. **Fiche du site** : si tu as appris quelque chose sur ce site ou cet ATS (piège, champ inhabituel, étape de confirmation), crée ou complète `cache/sites/<id>.md` (en-tête `---` avec `id`, `hosts: [domaine]`, `verifie: <date du jour>`, puis 40 lignes au plus, sans donnée personnelle) et lance `npx tsx src/cli/sites.ts check`.
 
 Les offres « À faire manuellement » sont aussi inscrites dans le Sheet, mais ne comptent pas dans `target`.
 
@@ -125,6 +135,7 @@ Dans le terminal :
 - manque éventuel par rapport à `target`, et arrêt pour durée dépassée le cas échéant (temps écoulé, étape atteinte) ;
 - sites ignorés (déconnexion, captcha, blocage anti-robot) ;
 - CV ajoutés aux profils des sites (WTTJ les conserve dans « Mon espace ») ;
-- questions de formulaire restées sans réponse, pour compléter `profil.yaml`.
+- questions de formulaire restées sans réponse ; quand l'utilisateur y répond, enregistre chaque réponse avec `reponses.ts add … from=utilisateur` (elle n'expire pas) ;
+- **Mémoire** : offres ajoutées à `cache/offres.json`, réponses apprises ou à revérifier, fiches de site créées ou mises à jour.
 
 Termine par : « La fenêtre reste ouverte. » Ne ferme rien.

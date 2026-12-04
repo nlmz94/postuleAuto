@@ -7,8 +7,11 @@ import type { Offer } from './types.js';
 
 export type ExclusionReason =
   | 'contrat'
+  | 'contrat_vide'
+  | 'deja_vue'
   | 'deja_dans_sheet'
   | 'trop_ancienne'
+  | 'date_inconnue'
   | 'experience'
   | 'salaire_inconnu'
   | 'salaire_min'
@@ -47,12 +50,16 @@ export function offerAgeDays(postedAt: string | null, today: Date): number | nul
 
 /** Règles dures de la spec, dans l'ordre : la première qui échoue l'emporte. */
 export function evaluate(o: Offer, cfg: Config, seen: SeenIndex, today = new Date()): Verdict {
+  if (!o.contract.trim()) return exclu('contrat_vide');
   if (!contractAccepted(o.contract, cfg.contract)) return exclu('contrat');
   if (isSeen(o, seen)) return exclu('deja_dans_sheet');
 
-  // Date inconnue : acceptée (rien ne permet de la juger trop ancienne).
+  // Date inconnue : exclue dès qu'une limite existe (une republication masque souvent une offre ancienne).
   const age = offerAgeDays(o.postedAt, today);
-  if (cfg.freshness.maxAgeDays > 0 && age !== null && age > cfg.freshness.maxAgeDays) return exclu('trop_ancienne');
+  if (cfg.freshness.maxAgeDays > 0) {
+    if (age === null) return exclu('date_inconnue');
+    if (age > cfg.freshness.maxAgeDays) return exclu('trop_ancienne');
+  }
 
   const years = requiredExperience(o);
   if (years !== null && years > cfg.experience.maxRequired) return exclu('experience');
