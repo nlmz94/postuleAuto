@@ -63,3 +63,17 @@ sites:
     label: Visiométiers
     notes:
       - "Plateforme de découverte de métiers : souvent sans espace candidat."
+
+  francetravail:
+    name: France Travail
+    enabled: false        # utilisé seulement s'il est imposé : /postule site=francetravail (ou une URL du site)
+    cap: 20
+    home: https://candidat.francetravail.fr/espacepersonnel/
+    search: null          # lieux= attend un code de zone : taper mots-clés et zone dans les champs du site
+    label: France Travail
+    labelExternal: "France Travail (site {company})"
+    notes:
+      - "Recherche : mots-clés dans « Quoi ? », zone dans « Où ? », puis filtre Type de contrat et tri par date."
+      - "url = https://candidat.francetravail.fr/offres/recherche/detail/<id offre>"
+      - "Beaucoup d'offres renvoient vers le site du recruteur ou d'un agrégateur (« Postuler sur le site du partenaire ») : applyMode externe."
+      - "Le salaire est dans le bloc « Salaire » (souvent mensuel brut) ; le contrat dans « Type de contrat »."

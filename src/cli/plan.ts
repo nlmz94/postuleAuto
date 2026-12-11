@@ -1,16 +1,25 @@
-// Usage : npx tsx src/cli/plan.ts [test]
+// Usage : npx tsx src/cli/plan.ts [test] [site=<id ou URL de recherche>]
 //   Déroulé d'un lancement, tiré de config/ + perso/config.yaml : objectif, sites actifs (pages, recherches, plafonds,
 //   libellés du Sheet, particularités) et URL du Sheet. Lu par /postule au lieu de valeurs écrites en dur.
-import { enabledSites, loadConfig, searchUrl, sheetEditUrl } from '../config.js';
+//   site= impose un seul site pour ce lancement (même désactivé) ; une URL est parcourue telle quelle à la place
+//   des recherches par mots-clés. Le reste (objectif, durée, seuils) ne change pas.
+import { enabledSites, loadConfig, searchUrl, sheetEditUrl, type SiteConfig } from '../config.js';
+import { forceSite } from '../forced-site.js';
 import { deadlineFrom } from '../run-time.js';
 
-const mode = process.argv[2];
-if (mode === '--help' || (mode && mode !== 'test')) {
-  console.log('Usage : npx tsx src/cli/plan.ts [test]');
-  process.exit(mode === '--help' ? 0 : 1);
+const USAGE = 'Usage : npx tsx src/cli/plan.ts [test] [site=<id ou URL de recherche>]';
+const args = process.argv.slice(2);
+const siteArg = args.find((a) => a.startsWith('site='))?.slice('site='.length);
+const rest = args.filter((a) => !a.startsWith('site='));
+const mode = rest[0];
+if (args.includes('--help') || rest.length > 1 || (mode && mode !== 'test')) {
+  console.log(USAGE);
+  process.exit(args.includes('--help') ? 0 : 1);
 }
 try {
   const cfg = loadConfig();
+  const forced = siteArg === undefined ? null : forceSite(cfg, siteArg);
+  const sites: [string, SiteConfig][] = forced ? [[forced.id, forced.site]] : enabledSites(cfg);
   const target = mode === 'test' ? cfg.run.testTarget : cfg.run.target;
   const keywords = [
     ...cfg.search.keywords.fr.map((k) => ({ lang: 'fr', keywords: k })),
@@ -32,10 +41,11 @@ try {
     maxAgeDays: cfg.freshness.maxAgeDays || null,
     region: cfg.search.region,
     home: cfg.search.home,
-    fullRemotePass: cfg.search.fullRemotePass,
+    fullRemotePass: forced?.url ? false : cfg.search.fullRemotePass,
+    forcedSite: forced ? { id: forced.id, url: forced.url, adHoc: forced.adHoc } : null,
     statuses: cfg.sheet.statuses,
     sheet,
-    sites: enabledSites(cfg).map(([id, s]) => ({
+    sites: sites.map(([id, s]) => ({
       id,
       name: s.name,
       home: s.home,
@@ -44,7 +54,9 @@ try {
       label: s.label,
       labelExternal: s.labelExternal ?? null,
       notes: s.notes,
-      searches: keywords.map((k) => ({ ...k, url: searchUrl(s, k.keywords, cfg.search.region) })),
+      searches: forced?.url
+        ? [{ lang: null, keywords: null, url: forced.url }]
+        : keywords.map((k) => ({ ...k, url: searchUrl(s, k.keywords, cfg.search.region) })),
     })),
   };
   console.log(JSON.stringify(plan, null, 2));

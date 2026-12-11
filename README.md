@@ -45,6 +45,10 @@ Dans Claude Code, depuis ce dossier :
 
 - `/postule` : lancement réel
 - `/postule test` : tout sauf l'envoi final et l'écriture dans le Sheet, sur `run.testTarget` offres
+- `/postule site=francetravail` : un seul site pour ce lancement (même désactivé dans `sites.yaml`)
+- `/postule site=<URL>` : un seul site, en parcourant cette page de résultats telle quelle (ex. une recherche
+  enregistrée France Travail) au lieu des mots-clés. Un domaine absent de `sites.yaml` est accepté (plafond
+  `run.target`). Se combine avec `test` : `/postule test site=<URL>`.
 
 Une nouvelle fenêtre du navigateur s'ouvre ; elle n'est jamais fermée par le programme.
 

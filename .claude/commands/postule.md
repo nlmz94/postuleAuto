@@ -1,11 +1,13 @@
 ---
 description: Cherche des offres, postule aux meilleures et les inscrit dans le Google Sheet
-argument-hint: "[test]"
+argument-hint: "[test] [site=<id ou URL de recherche>]"
 ---
 
 # /postule
 
-Mode : `$ARGUMENTS` (vide = lancement réel ; `test` = tout sauf le clic d'envoi final et l'écriture dans le Sheet, arrêt après `run.testTarget` offres).
+Arguments : `$ARGUMENTS`.
+- Mode : vide = lancement réel ; `test` = tout sauf le clic d'envoi final et l'écriture dans le Sheet, arrêt après `run.testTarget` offres.
+- `site=<id>` ou `site=<URL>` (facultatif) : **un seul site** pour tout le lancement, même s'il est désactivé dans la config. Une URL (page de résultats ou recherche enregistrée) est parcourue telle quelle, à la place des recherches par mots-clés. Objectif, durée, seuils et plafond du site ne changent pas. Passe l'argument tel quel à `plan.ts`.
 
 Tout ce qui dépend de la personne ou de la recherche (sites, mots-clés, zone, seuils, barème, colonnes du Sheet) vient de `config/*.yaml` surchargé par `perso/config.yaml`. N'écris aucune de ces valeurs de mémoire : lis-les dans le plan (étape 1).
 
@@ -27,7 +29,7 @@ Tu postules **au nom de l'utilisateur**, sans validation au cas par cas. Les rè
 ## 1. Préparation
 
 1. `runId` = date-heure `AAAAMMJJ-HHmm`. Dossier du jour : `candidatures/AAAA-MM-JJ/`.
-2. **Plan** : `npx tsx src/cli/plan.ts` (ou `plan.ts test`). Il donne l'objectif (`target`, `offersWanted`), la durée maximale (`maxMinutes`) et son échéance (`deadline`, à garder pour tout le lancement), le contrat recherché, la zone (`region`), le domicile (`home`), les statuts du Sheet, l'URL du Sheet et, pour chaque site actif : page d'accueil, recherches (URL prête, ou `null` = taper les mots-clés dans le champ du site), plafond (`cap`), libellés du Sheet et particularités (`notes`). Si `plan.ts` échoue (config incomplète ou invalide), arrête-toi, affiche son message et renvoie au README.
+2. **Plan** : `npx tsx src/cli/plan.ts` (ou `plan.ts test`, suivi de `"site=…"` s'il est donné ; mets-le entre guillemets). Il donne l'objectif (`target`, `offersWanted`), la durée maximale (`maxMinutes`) et son échéance (`deadline`, à garder pour tout le lancement), le contrat recherché, la zone (`region`), le domicile (`home`), les statuts du Sheet, l'URL du Sheet et, pour chaque site actif : page d'accueil, recherches (URL prête, ou `null` = taper les mots-clés dans le champ du site), plafond (`cap`), libellés du Sheet et particularités (`notes`). Si `plan.ts` échoue (config incomplète ou invalide), arrête-toi, affiche son message et renvoie au README.
    Lis aussi `perso/profil.yaml`. Si `perso/` manque, arrête-toi et renvoie au README.
 3. **CV sources** : liste `perso/cv/*.pdf` et compare avec les champs `source` des variantes de `perso/cv-data.fr.json`. Si un PDF n'a pas de variante, ou si une variante pointe vers un PDF disparu, préviens l'utilisateur et propose de régénérer `cv-data` (fr et en) avant de continuer.
 4. Charge les outils `mcp__claude-in-chrome__*` (un seul appel ToolSearch). Appelle `tabs_context_mcp` avec `createIfEmpty: true` : c'est la **nouvelle fenêtre** du lancement.
@@ -48,6 +50,7 @@ Un site `secondary: true` est une source d'appoint : s'il n'a pas d'espace conne
 ## 3. Recherche
 
 Pour chaque site connecté, dans l'ordre du plan :
+- **Site imposé avec URL** (`forcedSite.url`) : la seule recherche est cette URL. Garde ses filtres tels quels (n'ajoute ni mots-clés, ni zone, ni contrat) ; seul le tri par date peut être appliqué s'il ne change pas les critères. Parcours les pages suivantes de résultats si besoin. Si `forcedSite.adHoc` est vrai, le site n'est pas dans la config : `site` = `forcedSite.id`, `siteLabel` = son `label`.
 - Lance chaque recherche de `searches` (mots-clés fr puis en) : ouvre `url`, ou, si elle vaut `null`, tape `keywords` dans le champ de recherche du site. Filtres du site quand ils existent : contrat `contract`, zone `region`, offres récentes d'abord.
 - Si `fullRemotePass` : une passe supplémentaire « télétravail complet », pays entier.
 - **Ancienneté** : si le plan donne `maxAgeDays`, n'ouvre pas une fiche dont la carte ou la liste indique une publication plus ancienne (« il y a 3 semaines », « il y a 1 mois »…) ; trie par date et arrête de parcourir une liste dès que les offres dépassent cette limite. Date inconnue sur la carte : ouvre la fiche, et `select.ts` tranchera sur `postedAt`.
