@@ -54,7 +54,7 @@ Une nouvelle fenêtre du navigateur s'ouvre ; elle n'est jamais fermée par le p
 
 ### Réponses par mail (`/mails`)
 
-`/mails` lit les mails **non lus** de l'adresse de candidature, les rapproche des lignes du Sheet et met à jour **uniquement la colonne Statut** (accusé de réception, demande d'infos, entretien, offre, refus ; jamais de retour en arrière). Un mail traité est marqué comme lu ; un mail impossible à rattacher reste non lu.
+`/mails` lit les mails **non lus** de l'adresse de candidature, les rapproche des lignes du Sheet et met à jour **uniquement la colonne Statut** (accusé de réception, demande d'infos, entretien, offre, refus ; jamais de retour en arrière), plus la colonne **Motif de refus** (`value: rejectReason`, facultative) pour un refus, avec un motif court reformulé. Un mail traité est marqué comme lu ; un mail impossible à rattacher reste non lu.
 
 Prérequis :
 1. Proton Mail Bridge installé et lancé, en **mode adresses séparées**, pour ne donner accès qu'à l'adresse de candidature.

@@ -35,7 +35,7 @@ const k = (v: number) => Math.round(v / 1000);
 function salaryLabel(o: Offer, labels: SheetCfg['salaryLabels']): string {
   const r = parseSalary(o.salaryText);
   if (r) return r.min === r.max ? `${k(r.min)} k€` : `${k(r.min)}-${k(r.max)} k€`;
-  if (o.salaryEstimate !== null) return labels.estimated.replaceAll('{k}', String(k(o.salaryEstimate)));
+  // Seul le salaire affiché sur l'offre va dans le Sheet : l'estimation reste interne (filtre et score).
   return labels.unknown;
 }
 
@@ -63,6 +63,8 @@ function cellValue(value: SheetValue, a: Application, cfg: Config): string {
       return a.status;
     case 'salary':
       return salaryLabel(o, s.salaryLabels);
+    case 'rejectReason':
+      return '';
   }
 }
 
@@ -123,6 +125,7 @@ export interface ApplicationRow {
   siteLabel: string;
   url: string;
   status: string;
+  rejectReason: string;
 }
 
 /** Candidatures du Sheet (export CSV) ; les lignes vides sont ignorées sans décaler les numéros. */
@@ -132,7 +135,7 @@ export function listApplications(csv: string, cfg: Config): ApplicationRow[] {
   const get = (r: string[], v: SheetValue) => (col(v) >= 0 ? (r[col(v)] ?? '').trim() : '');
   return data.flatMap((r, i) =>
     r.some((v) => v.trim() !== '')
-      ? [{ row: i + 2, company: get(r, 'company'), title: get(r, 'title'), shortTitle: get(r, 'shortTitle'), siteLabel: get(r, 'siteLabel'), url: get(r, 'url'), status: get(r, 'status') }]
+      ? [{ row: i + 2, company: get(r, 'company'), title: get(r, 'title'), shortTitle: get(r, 'shortTitle'), siteLabel: get(r, 'siteLabel'), url: get(r, 'url'), status: get(r, 'status'), rejectReason: get(r, 'rejectReason') }]
       : [],
   );
 }

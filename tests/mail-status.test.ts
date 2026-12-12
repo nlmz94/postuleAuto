@@ -25,6 +25,7 @@ describe('progression du statut', () => {
 
 describe('columnLetter', () => {
   it('Statut = 14e colonne', () => expect(columnLetter(cfg, 'status')).toBe('N'));
+  it('Motif de refus = 16e colonne', () => expect(columnLetter(cfg, 'rejectReason')).toBe('P'));
   it('première colonne', () => expect(columnLetter(cfg, 'postedAt')).toBe('A'));
   it('au-delà de Z', () => {
     const wide = { ...cfg, sheet: { ...cfg.sheet, columns: [...Array.from({ length: 27 }, () => ({ header: 'x' })), { header: 'S', value: 'status' as const }, ...cfg.sheet.columns.filter((c) => c.value !== 'status')] } };

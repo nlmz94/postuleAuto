@@ -26,11 +26,13 @@ try {
   } else {
     const apps = listApplications(csv, cfg);
     const statusColumn = columnLetter(cfg, 'status');
+    // colonne facultative : null si le Sheet n'a pas de colonne Motif de refus
+    const reasonColumn = cfg.sheet.columns.some((c) => c.value === 'rejectReason') ? columnLetter(cfg, 'rejectReason') : null;
     if (process.argv.includes('--json')) {
-      console.log(JSON.stringify({ statusColumn, applications: apps }, null, 2));
+      console.log(JSON.stringify({ statusColumn, reasonColumn, applications: apps }, null, 2));
     } else {
       for (const a of apps) console.log(`${String(a.row).padStart(3)}  ${a.company.padEnd(24)} ${a.title.slice(0, 40).padEnd(40)} ${a.status}`);
-      console.log(`Colonne Statut : ${statusColumn}`);
+      console.log(`Colonne Statut : ${statusColumn}${reasonColumn ? ` ; colonne Motif de refus : ${reasonColumn}` : ''}`);
     }
   }
 } catch (e) {

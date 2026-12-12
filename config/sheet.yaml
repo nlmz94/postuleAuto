@@ -15,7 +15,7 @@ sheet:
     rejected: Refusée
     waiting: []          # statuts saisis à la main équivalents à « envoyée » (ex. [Relancée, Pas de réponse])
   # Colonnes, dans l'ordre du Sheet. value = donnée écrite ; sans value, la colonne est laissée vide (remplie à la main).
-  # Valeurs possibles : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary.
+  # Valeurs possibles : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary, rejectReason.
   # Le Sheet doit contenir une colonne url (sert à repérer les offres déjà postulées et à vérifier l'écriture).
   columns:
     - { header: "Date de parution de l'offre", value: postedAt }
@@ -33,6 +33,6 @@ sheet:
     - { header: "Intitulé résumé", value: shortTitle }
     - { header: "Statut", value: status }
     - { header: "Salaire affiché", value: salary }
+    - { header: "Motif de refus", value: rejectReason }
   salaryLabels:
-    unknown: Non indiqué
-    estimated: "Non indiqué (estimé ~{k} k€)"
+    unknown: Non indiqué    # salaire non affiché sur l'offre (aucune estimation n'est écrite)

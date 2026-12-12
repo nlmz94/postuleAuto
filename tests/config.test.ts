@@ -32,7 +32,7 @@ describe('config personnelle (perso/config.yaml)', () => {
     expect(cfg.search.home).toBe('3 rue Test, Lyon');
     expect(cfg.search.keywords.fr.length).toBeGreaterThan(0); // conservé
     expect(cfg.sheet).toMatchObject({ id: 'abc', gid: '0' });
-    expect(cfg.sheet.columns).toHaveLength(15); // colonnes de config/
+    expect(cfg.sheet.columns).toHaveLength(16); // colonnes de config/
     expect(cfg.salary.min).toBe(45000);
   });
 

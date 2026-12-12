@@ -41,6 +41,7 @@ export const SHEET_VALUES = [
   'shortTitle',
   'status',
   'salary',
+  'rejectReason', // motif de refus : vide à la candidature, rempli par /mails
 ] as const;
 export type SheetValue = (typeof SHEET_VALUES)[number];
 
@@ -60,7 +61,7 @@ const SheetSchema = z
       waiting: z.array(z.string()).default([]), // statuts saisis à la main, équivalents à « envoyée » (ex. Relancée)
     }),
     columns: z.array(z.object({ header: z.string(), value: z.enum(SHEET_VALUES).optional() })).min(1),
-    salaryLabels: z.object({ unknown: z.string(), estimated: z.string() }),
+    salaryLabels: z.object({ unknown: z.string() }),
   })
   .refine((s) => s.columns.some((c) => c.value === 'url'), { message: 'une colonne doit avoir value: url' })
   .refine((s) => new Set(s.columns.filter((c) => c.value).map((c) => c.value)).size === s.columns.filter((c) => c.value).length, {

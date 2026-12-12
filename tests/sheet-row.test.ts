@@ -16,9 +16,9 @@ const app = (over: Partial<Application> = {}, offer = {}): Application => ({
 });
 
 describe('toSheetRow', () => {
-  it('remplit les 15 colonnes dans l’ordre du Sheet', () => {
+  it('remplit les 16 colonnes dans l’ordre du Sheet', () => {
     const r = toSheetRow(app(), cfg);
-    expect(r).toHaveLength(15);
+    expect(r).toHaveLength(16);
     expect(r[0]).toBe('24/11/2026');
     expect(r[1]).toBe('27/11/2026');
     expect(r[2]).toBe('Welcome to the Jungle');
@@ -30,13 +30,14 @@ describe('toSheetRow', () => {
     expect(r[12]).toBe('Dev Symfony');
     expect(r[13]).toBe('Envoyée');
     expect(r[14]).toBe('45-55 k€');
+    expect(r[15]).toBe(''); // motif de refus : rempli plus tard par /mails
   });
   it('à faire manuellement : pas de date d’envoi', () => {
     expect(toSheetRow(app({ status: 'À faire manuellement', sentAt: null }), cfg)[1]).toBe('');
   });
-  it('salaire estimé', () => {
-    expect(toSheetRow(app({}, { salaryText: null, salaryEstimate: 52000 }), cfg)[14]).toBe('Non indiqué (estimé ~52 k€)');
-    expect(toSheetRow(app({}, { salaryText: 'Selon profil', salaryEstimate: 52400 }), cfg)[14]).toBe('Non indiqué (estimé ~52 k€)');
+  it('salaire non affiché : jamais d’estimation dans le Sheet', () => {
+    expect(toSheetRow(app({}, { salaryText: null, salaryEstimate: 52000 }), cfg)[14]).toBe('Non indiqué');
+    expect(toSheetRow(app({}, { salaryText: 'Selon profil', salaryEstimate: 52400 }), cfg)[14]).toBe('Non indiqué');
   });
   it('date de parution inconnue', () => {
     expect(toSheetRow(app({}, { postedAt: null }), cfg)[0]).toBe('');
@@ -46,7 +47,7 @@ describe('toSheetRow', () => {
 describe('toTsv', () => {
   it('neutralise tabulations et sauts de ligne', () => {
     const tsv = toTsv(toSheetRow(app({}, { title: 'Dev\tback\nend' }), cfg));
-    expect(tsv.split('\t')).toHaveLength(15);
+    expect(tsv.split('\t')).toHaveLength(16);
     expect(tsv).not.toContain('\n');
   });
 });

@@ -14,10 +14,9 @@ sheet:
     rejected: ""        # /mails : refus (final, sauf après une offre)
     waiting: []         # /mails : statuts manuels équivalents à « envoyée » (ex. [Relancée])
   # Colonnes dans l'ordre du Sheet. value = donnée écrite ; sans value, la colonne reste vide (remplie à la main).
-  # Valeurs : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary.
+  # Valeurs : postedAt, sentAt, siteLabel, title, contract, company, url, shortTitle, status, salary, rejectReason (motif de refus, rempli par /mails).
   # Une colonne url est obligatoire.
   columns:
     - { header: "", value: url }
   salaryLabels:
-    unknown: ""         # salaire non indiqué
-    estimated: ""       # salaire estimé, {k} = montant en k€ (ex. "Non indiqué (estimé ~{k} k€)")
+    unknown: ""         # salaire non affiché sur l'offre (ex. "Non indiqué") ; aucune estimation n'est écrite

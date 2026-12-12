@@ -17,8 +17,8 @@ const rows = parseSheetCsv(readFileSync('tests/fixtures/sheet.csv', 'utf8'), cfg
 const idx = buildSeenIndex(rows, cfg.search.titleNoise);
 
 describe('parseSheetCsv', () => {
-  it('a 15 colonnes', () => {
-    expect(cfg.sheet.columns).toHaveLength(15);
+  it('a 16 colonnes', () => {
+    expect(cfg.sheet.columns).toHaveLength(16);
   });
   it('ignore les lignes vides', () => {
     expect(rows).toHaveLength(4);
