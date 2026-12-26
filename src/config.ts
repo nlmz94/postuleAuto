@@ -74,6 +74,7 @@ export const ConfigSchema = z.object({
   commute: z.object({ max: z.number().positive(), verifyFrom: z.number(), verifyTo: z.number() }),
   onsite: z.object({ minSalary: z.number(), maxCommute: z.number() }),
   remote: z.object({ minSalary: z.number() }),
+  junior: z.object({ minSalary: z.number() }).default({ minSalary: 0 }),
   experience: z.object({ maxRequired: z.number().int().positive() }),
   freshness: z.object({ maxAgeDays: z.number().int().nonnegative() }),
   memoire: z.object({ recheckDays: z.number().int().positive() }),

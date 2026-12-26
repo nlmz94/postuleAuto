@@ -18,7 +18,8 @@ export type ExclusionReason =
   | 'trajet'
   | 'trajet_inconnu'
   | 'sur_site_conditions'
-  | 'teletravail_salaire';
+  | 'teletravail_salaire'
+  | 'junior_salaire';
 
 export type Verdict =
   | { status: 'eligible' }
@@ -35,6 +36,11 @@ export function contractAccepted(contract: string, rules: Config['contract']): b
 /** Expérience exigée : champ de l'offre s'il est renseigné, sinon lue dans la description. */
 export function requiredExperience(o: Offer): number | null {
   return o.experienceMin ?? parseExperienceMin(o.description);
+}
+
+/** Poste junior : champ `junior` de l'offre s'il est renseigné, sinon « junior » dans l'intitulé. */
+export function isJunior(o: Offer): boolean {
+  return o.junior ?? /\bjuniors?\b/.test(fold(o.title));
 }
 
 const eligible: Verdict = { status: 'eligible' };
@@ -67,6 +73,7 @@ export function evaluate(o: Offer, cfg: Config, seen: SeenIndex, today = new Dat
   const minSalary = salaryForMinimum(o);
   if (minSalary === null) return exclu('salaire_inconnu');
   if (minSalary < cfg.salary.min) return exclu('salaire_min');
+  if (isJunior(o) && minSalary < cfg.junior.minSalary) return exclu('junior_salaire');
 
   if (o.workMode === 'teletravail') {
     const s = salaryForException(o, cfg);

@@ -19,6 +19,7 @@ export const OfferSchema = z.object({
   description: z.string(),
   experienceMin: z.number().int().min(0).nullable().optional(),
   onsiteDays: z.number().int().min(0).max(5).nullable().optional(),
+  junior: z.boolean().nullable().optional(),
 });
 
 /** Valide un fichier d'offres ; lève une erreur listant les champs fautifs. */

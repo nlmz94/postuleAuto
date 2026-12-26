@@ -77,6 +77,7 @@ Pour chaque fiche d'offre ouverte, remplis un objet `Offer` (voir `src/types.ts`
 - `description` : texte réel de l'annonce (missions, profil, stack), pas un résumé de ta main ; tronqué automatiquement à 1 500 caractères. Garde la phrase sur l'expérience exigée si elle existe.
 - `onsiteDays` : jours au bureau par semaine si l'annonce le dit (« 2 jours de télétravail » → 3), sinon `null`. Au-delà de `presence.comfortableDays`, le salaire doit suivre, sinon l'offre perd des points.
 - `experienceMin` : nombre minimum d'années d'expérience exigé (« 10+ ans » → 10, « 3 à 5 ans » → 3), sinon `null`. Au-delà de `experience.maxRequired`, `select.ts` exclut l'offre.
+- `junior` : `true` si l'annonce vise explicitement un profil junior ou débutant (« profil junior », « 0 à 2 ans », « débutant accepté »), `false` sinon ; mentionner l'encadrement de juniors ne compte pas. Absent : « junior » dans l'intitulé fait foi. N'écarte jamais toi-même une offre parce qu'elle est junior : `select.ts` l'accepte si le salaire atteint `junior.minSalary`.
 
 Ajoute chaque offre avec `npx tsx src/cli/offer.ts add logs/<runId>-offers.json <offre.json>` (écris d'abord l'objet dans un fichier temporaire, ou un tableau de plusieurs offres). La commande valide chaque champ, remplace une offre de même URL et refuse un objet incomplet.
 

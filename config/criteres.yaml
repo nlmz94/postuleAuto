@@ -39,6 +39,9 @@ onsite:                 # 100 % sur site accepté seulement si… (0 / commute.m
 remote:                 # 100 % télétravail accepté seulement si… (0 : aucune condition)
   minSalary: 0          # …milieu de fourchette ≥
 
+junior:                 # poste junior (champ junior de l'offre, ou « junior » dans l'intitulé) accepté seulement si… (0 : aucune condition)
+  minSalary: 0          # …borne haute de la fourchette (ou estimation) ≥
+
 experience:
   maxRequired: 99       # une annonce qui exige plus d'années d'expérience est exclue (99 : aucune limite)
 

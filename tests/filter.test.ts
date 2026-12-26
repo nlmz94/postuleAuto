@@ -43,6 +43,21 @@ describe('evaluate', () => {
   it('aucun salaire ni estimation', () =>
     expect(ev({ salaryText: null, salaryEstimate: null })).toEqual(excluded('salaire_inconnu')));
 
+  describe('poste junior (salaire ≥ 50 k€)', () => {
+    it('intitulé « junior » à 40-48 k€ → exclu', () =>
+      expect(ev({ title: 'Développeur PHP Junior', salaryText: '40-48 k€' })).toEqual(excluded('junior_salaire')));
+    it('intitulé « junior » à 45-50 k€ → accepté (borne haute)', () =>
+      expect(ev({ title: 'Développeur PHP Junior', salaryText: '45-50 k€' })).toEqual({ status: 'eligible' }));
+    it('champ junior: true, estimation 48 k€ → exclu', () =>
+      expect(ev({ junior: true, salaryText: null, salaryEstimate: 48000 })).toEqual(excluded('junior_salaire')));
+    it('champ junior: true, estimation 52 k€ → accepté', () =>
+      expect(ev({ junior: true, salaryText: null, salaryEstimate: 52000 })).toEqual({ status: 'eligible' }));
+    it('« encadrer des juniors » dans la description ne rend pas le poste junior', () =>
+      expect(ev({ description: 'Vous encadrerez des profils juniors.', salaryText: '40-48 k€' })).toEqual({ status: 'eligible' }));
+    it('junior: false l’emporte sur l’intitulé', () =>
+      expect(ev({ junior: false, title: 'Lead dev (mentor junior)', salaryText: '40-48 k€' })).toEqual({ status: 'eligible' }));
+  });
+
   describe('100 % télétravail', () => {
     const remote = { workMode: 'teletravail' as const, commuteMin: null, commuteSource: null };
     it('milieu 60 k€ refusé', () => expect(ev({ ...remote, salaryText: '55-65 k€' })).toEqual(excluded('teletravail_salaire')));

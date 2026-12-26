@@ -23,4 +23,6 @@ export interface Offer {
   experienceMin?: number | null;
   /** Jours au bureau par semaine (0 à 5) ; absent → déduit du mode de travail ou de la description. */
   onsiteDays?: number | null;
+  /** Annonce visant explicitement un profil junior / débutant ; absent → « junior » dans l'intitulé. */
+  junior?: boolean | null;
 }

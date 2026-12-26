@@ -33,6 +33,8 @@ onsite:
   maxCommute: 30
 remote:
   minSalary: 65000
+junior:
+  minSalary: 50000
 experience:
   maxRequired: 6
 presence:
