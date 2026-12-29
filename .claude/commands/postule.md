@@ -121,13 +121,11 @@ Parcours `ranked` dans l'ordre jusqu'à **`target` candidatures au statut `statu
 5. **Sheet** (hors mode test) :
    - Écris `application.json` (format `Application` de `src/sheet-row.ts`) : `offer` (l'objet `Offer` complet, tel que dans `offers.json`), `sentAt` (ISO, maintenant, ou `null`), `status` (`statuses.sent` ou `statuses.manual`), `shortTitle` (court, ex. `Dev Symfony`), `companyLabel` (ex. `Société (ville)`).
    - `npx tsx src/cli/sheet-row.ts <dossier>/application.json --out <dossier>/ligne.tsv` indique la **ligne cible** (ex. `A8`).
-   - Copie la TSV dans le presse-papiers, selon le système :
-     - Windows (PowerShell) : `Set-Clipboard -Value (Get-Content -Raw -Encoding UTF8 '<dossier>/ligne.tsv')` ;
-     - Linux Wayland (`$WAYLAND_DISPLAY` défini) : `wl-copy --type text/plain < '<dossier>/ligne.tsv' >/dev/null 2>&1` ;
-     - Linux X11 : `xclip -selection clipboard < '<dossier>/ligne.tsv' >/dev/null 2>&1`.
-
-     Si la commande manque ou échoue, ne colle rien : demande à l'utilisateur d'installer `wl-clipboard` ou `xclip`, et attends.
-   - Dans la fenêtre, ouvre l'URL `sheet` du plan (une fois, puis garde l'onglet). Va sur la cellule cible via la zone de nom, en haut à gauche, puis colle avec Ctrl+V.
+   - Dans la fenêtre, ouvre l'URL `sheet` du plan (une fois, puis garde l'onglet). Va sur la cellule cible via la zone de nom, en haut à gauche, et vérifie par une capture que la ligne est vide. Puis écris la ligne, selon le système :
+     - **Windows** : copie la TSV avec PowerShell, `Set-Clipboard -Value (Get-Content -Raw -Encoding UTF8 '<dossier>/ligne.tsv')`, puis colle avec Ctrl+V.
+     - **Linux** : saisis la ligne au clavier, sans presse-papiers (`wl-copy` réussit, mais Ctrl+V colle une cellule vide dans le navigateur). Dans un seul `browser_batch` : `type` pour chaque valeur de `ligne.tsv`, dans l'ordre, et une touche `Tab` par tabulation du fichier. Une colonne vide se saute donc avec un `Tab` de plus, sans rien taper. Termine par `Return`.
+   - Après une saisie au clavier, compare la ligne à l'écran avec `ligne.tsv`, y compris les colonnes de droite (fais défiler) : le Sheet peut compléter une valeur d'après les lignes du dessus, et `sheet-verify.ts` ne contrôle que le lien et le contrat. Corrige toute cellule différente.
+   - Attends que l'écriture soit terminée avant de lancer la vérification, jamais les deux en parallèle.
    - `npx tsx src/cli/sheet-verify.ts "<url de l'offre>"`. En cas d'échec, réessaie jusqu'à 3 fois à 10 s d'intervalle (l'export CSV peut avoir du retard). Si ça échoue toujours : PushNotification, puis pause et attente de l'utilisateur. N'écris plus rien dans le Sheet tant que ce n'est pas réglé.
 6. `log.ts` (statut final ; `envoyee` et `manuel` alimentent aussi `cache/offres.json`), puis `pause.ts between`.
 7. **Fiche du site** : si tu as appris quelque chose sur ce site ou cet ATS (piège, champ inhabituel, étape de confirmation), crée ou complète `cache/sites/<id>.md` (en-tête `---` avec `id`, `hosts: [domaine]`, `verifie: <date du jour>`, puis 40 lignes au plus, sans donnée personnelle) et lance `npx tsx src/cli/sites.ts check`.
