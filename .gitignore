@@ -5,3 +5,4 @@ logs/
 cache/
 .superpowers/
 .idea
+*.tgz
