@@ -39,6 +39,12 @@ describe('canonicalUrl', () => {
       'linkedin:4494112052',
     );
   });
+  it('distingue les offres WeLoveDevs par leur jobId, quel que soit le chemin', () => {
+    const id = 'welovedevs:developpeur-php-acme';
+    expect(canonicalUrl('https://welovedevs.com/app/jobs?jobId=developpeur-php-acme')).toBe(id);
+    expect(canonicalUrl('https://www.welovedevs.com/fr/app/jobs?query=php&jobId=developpeur-php-acme')).toBe(id);
+    expect(canonicalUrl('https://welovedevs.com/app/jobs?jobId=lead-dev-globex')).not.toBe(id);
+  });
   it('retire query, fragment, casse et / final ailleurs', () => {
     expect(canonicalUrl('https://WWW.HelloWork.com/fr-fr/emplois/123.html/?utm=x#top')).toBe(
       'https://www.hellowork.com/fr-fr/emplois/123.html',

@@ -35,6 +35,15 @@ describe('mémoire des offres', () => {
     expect(checkOffer('https://b.example/2', { file }).status).toBe('envoyee');
   });
 
+  it('deux offres WeLoveDevs ne s’écrasent pas', () => {
+    const url = (id: string) => `https://welovedevs.com/app/jobs?jobId=${id}`;
+    recordOffer({ company: 'Acme', title: 'Dev PHP', site: 'welovedevs', url: url('acme'), verdict: 'envoyee' }, opts());
+    recordOffer({ company: 'Globex', title: 'Lead Dev', site: 'welovedevs', url: url('globex'), verdict: 'nulle' }, opts());
+    expect(checkOffer(url('acme'), { file }).status).toBe('envoyee');
+    expect(checkOffer(url('globex'), { file }).status).toBe('nulle');
+    expect(checkOffer(url('initech'), { file }).status).toBe('inconnue');
+  });
+
   it('motif temporaire : revérification après le délai', () => {
     recordOffer({ ...base, url: 'https://a.example/1', verdict: 'exclue', motif: 'contrat_vide' }, opts('2026-12-04'));
     expect(checkOffer('https://a.example/1', { file, today: day('2026-12-10') }).status).toBe('exclue');

@@ -84,6 +84,11 @@ export function canonicalUrl(url: string): string {
     const id = u.pathname.match(/\/jobs\/view\/(?:[^/]*-)?(\d{6,})\/?$/)?.[1] ?? u.searchParams.get('currentJobId');
     if (id) return `linkedin:${id}`;
   }
+  // WeLoveDevs : toutes les offres partagent le même chemin, seul `jobId` les distingue.
+  if (/(^|\.)welovedevs\.com$/.test(u.hostname)) {
+    const id = u.searchParams.get('jobId');
+    if (id) return `welovedevs:${id.toLowerCase()}`;
+  }
   return `${u.protocol}//${u.host}${u.pathname}`.toLowerCase().replace(/\/+$/, '');
 }
 
